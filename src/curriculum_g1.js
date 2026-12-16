@@ -900,4 +900,13 @@ const GRADE1_BOSS_EXTRAS = [
   },
 ];
 
+const { G1_LESSON_EXTRAS, G1_BOSS_PLUS } = require('./curriculum_plus_g1');
+GRADE1_LESSONS.forEach((l) => {
+  const extras = G1_LESSON_EXTRAS[l.id];
+  if (Array.isArray(extras) && extras.length) {
+    l.questions.push(...extras);
+  }
+});
+GRADE1_BOSS_EXTRAS.push(...G1_BOSS_PLUS);
+
 module.exports = { GRADE1_LESSONS, GRADE1_BOSS_EXTRAS };

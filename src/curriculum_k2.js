@@ -2212,4 +2212,13 @@ const K2_BOSS_EXTRAS = [
   }
 ];
 
+const { K2_LESSON_EXTRAS, K2_BOSS_PLUS } = require('./curriculum_plus_k2');
+K2_LESSONS.forEach((l) => {
+  const extras = K2_LESSON_EXTRAS[l.id];
+  if (Array.isArray(extras) && extras.length) {
+    l.questions.push(...extras);
+  }
+});
+K2_BOSS_EXTRAS.push(...K2_BOSS_PLUS);
+
 module.exports = { K2_LESSONS, K2_BOSS_EXTRAS };

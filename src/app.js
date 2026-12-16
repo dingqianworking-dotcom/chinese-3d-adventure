@@ -17,6 +17,10 @@ const {
   iconBossCrest,
   iconCompassQuest,
   iconMistakeShield,
+  iconDiceRandom,
+  iconTrophyBadge,
+  iconHintBulb,
+  iconLightningChallenge,
   getDinoTreatSvg,
   getMagicPotionSvg,
   getSpaceCrystalSvg,
@@ -43,6 +47,19 @@ const { GRADE2_LESSONS, GRADE2_BOSS_EXTRAS, PET_CATALOG } = require('./curriculu
 
 const STORAGE_KEY = 'chinese_3d_final_exam_v2';
 const PUNCT_RE = /^[，。！？、：；「」『』（）…—]$/;
+
+const ACHIEVEMENTS = [
+  { id: 'first_clear', name: '初試啼聲', desc: '完成第一個國語冒險關卡', reward: 20 },
+  { id: 'combo_5', name: '五連擊火球', desc: '單局連續答對 5 題不中斷', reward: 25 },
+  { id: 'perfect_run', name: '滿分小狀元', desc: '單局 100% 全對通關獲得三星', reward: 35 },
+  { id: 'replay_explorer', name: '隨機探索王', desc: '同一單元重玩並挑戰不同隨機題', reward: 25 },
+  { id: 'fill_master', name: '魔杖填空師', desc: '累積完成 3 題星光魔杖填空', reward: 25 },
+  { id: 'sort_master', name: '分類雙箱王', desc: '累積完成 3 題魔法雙寶箱分類', reward: 25 },
+  { id: 'link_master', name: '星光連線王', desc: '累積完成 3 題星辰魔法連線', reward: 25 },
+  { id: 'morph_master', name: '造字魔術師', desc: '累積完成 3 題國字／拼音變身魔方', reward: 30 },
+  { id: 'boss_slayer', name: '魔王大剋星', desc: '成功通過總複習大魔王挑戰', reward: 40 },
+  { id: 'pet_collector', name: '神獸馴獸師', desc: '收集 4 隻以上守護神獸夥伴', reward: 30 },
+];
 
 const PRAISE_BADGES = [
   '神準滿分！',
@@ -117,7 +134,9 @@ function assignArcadeModes(questions) {
   // Pass 1: Assign signature primary modes
   questions.forEach((q, idx) => {
     let mode = null;
-    if (K2_TYPE_TO_MODE[q.type]) {
+    if (q.type === 'fill_blank' || q.type === 'sort_bucket' || q.type === 'link_pair' || q.type === 'char_morph') {
+      mode = q.type;
+    } else if (K2_TYPE_TO_MODE[q.type]) {
       mode = K2_TYPE_TO_MODE[q.type];
     } else if (q.type === 'k2_sound') {
       mode = !used.has('dart') ? 'dart' : 'bubble_pop';
@@ -130,15 +149,17 @@ function assignArcadeModes(questions) {
     } else if (q.type === 'judge') {
       mode = 'judge';
     } else if (q.type === 'typo') {
-      if (!used.has('mole')) mode = 'mole';
-      else if (!used.has('typo_laser')) mode = 'typo_laser';
-      else mode = idx % 2 === 0 ? 'mole' : 'typo_laser';
+      const typoOrder = Math.random() < 0.5 ? ['mole', 'typo_laser'] : ['typo_laser', 'mole'];
+      if (!used.has(typoOrder[0])) mode = typoOrder[0];
+      else if (!used.has(typoOrder[1])) mode = typoOrder[1];
+      else mode = typoOrder[idx % 2];
     } else if (q.type === 'alchemy') {
       if (!used.has('alchemy')) mode = 'alchemy';
       else deferred.push(q);
     } else if (q.type === 'bubble') {
-      if (!used.has('dart')) mode = 'dart';
-      else if (!used.has('bubble_pop')) mode = 'bubble_pop';
+      const bOrder = Math.random() < 0.5 ? ['dart', 'bubble_pop'] : ['bubble_pop', 'dart'];
+      if (!used.has(bOrder[0])) mode = bOrder[0];
+      else if (!used.has(bOrder[1])) mode = bOrder[1];
       else deferred.push(q);
     } else {
       deferred.push(q);
@@ -150,7 +171,7 @@ function assignArcadeModes(questions) {
     }
   });
 
-  // Pass 2: Assign deferred questions (long options claim spacious 2x2 cabinets)
+  // Pass 2: Assign deferred questions with randomized cabinet variety
   const sortedDeferred = [...deferred].sort((a, b) => {
     const maxA = Math.max(0, ...(a.options || []).map((o) => stripDisplayEmojis(o).length));
     const maxB = Math.max(0, ...(b.options || []).map((o) => stripDisplayEmojis(o).length));
@@ -161,11 +182,11 @@ function assignArcadeModes(questions) {
     const maxLen = Math.max(0, ...(q.options || []).map((o) => stripDisplayEmojis(o).length));
     let pool;
     if (q.type === 'bubble') {
-      pool = ['claw', 'fish', 'chest_lock', 'feed', 'dart', 'bubble_pop'];
+      pool = shuffle(['dart', 'bubble_pop', 'claw', 'fish', 'chest_lock', 'feed']);
     } else if (maxLen > 5) {
-      pool = ['claw', 'fish', 'feed', 'chest_lock'];
+      pool = shuffle(['claw', 'fish', 'feed', 'chest_lock']);
     } else {
-      pool = ['claw', 'fish', 'feed', 'chest_lock', 'mole', 'bubble_pop', 'dart'];
+      pool = shuffle(['claw', 'fish', 'feed', 'chest_lock', 'mole', 'bubble_pop', 'dart']);
     }
     let picked = pool.find((m) => !used.has(m));
     if (!picked) {
@@ -175,11 +196,13 @@ function assignArcadeModes(questions) {
     used.add(picked);
   });
 
-  // Prevent adjacent identical modes in 12-stage Boss / Custom sessions
-  for (let i = 0; i < questions.length; i++) {
+  // Prevent adjacent identical modes in any session
+  for (let i = 1; i < questions.length; i++) {
     const q = questions[i];
-    if (i > 0 && q._arcadeMode === questions[i - 1]._arcadeMode) {
-      const swapIdx = questions.findIndex((other, j) => j > i && other._arcadeMode !== q._arcadeMode);
+    if (q._arcadeMode === questions[i - 1]._arcadeMode) {
+      const swapIdx = questions.findIndex(
+        (other, j) => j > i && other._arcadeMode !== q._arcadeMode && other._arcadeMode !== questions[i - 1]._arcadeMode
+      );
       if (swapIdx !== -1) {
         [questions[i], questions[swapIdx]] = [questions[swapIdx], questions[i]];
       }
@@ -223,7 +246,7 @@ class ChineseAdventureApp {
       const spkBtn = document.getElementById('btn-speak-now');
       if (spkBtn) spkBtn.classList.toggle('speaking-pulse', speaking);
       const pill = document.getElementById('voice-sync-status');
-      if (pill && !speaking && this.session && this.session.answered) {
+      if (pill && !speaking && this.session && this.session.answered && !this.session.feedbackPaused) {
         pill.classList.add('done-speaking');
         pill.innerHTML = `<span class="voice-dot done"></span><span>講解完成・即將前往下一關</span>`;
       }
@@ -323,6 +346,50 @@ class ChineseAdventureApp {
     });
   }
 
+  getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  ensureDailyProgress() {
+    const today = this.getTodayKey();
+    if (!this.state.dailyProgress || this.state.dailyProgress.date !== today) {
+      this.state.dailyProgress = { date: today, cleared: 0, claimed: false };
+    }
+    return this.state.dailyProgress;
+  }
+
+  setChallengeMode(enabled) {
+    this.sound.playTap();
+    this.state.challengeMode = Boolean(enabled);
+    this.saveState();
+    this.render();
+  }
+
+  claimDailyReward() {
+    const dp = this.ensureDailyProgress();
+    if (dp.claimed || dp.cleared < 3) return;
+    dp.claimed = true;
+    this.state.coins += 60;
+    this.state.gems += 3;
+    this.sound.playVictory();
+    this.fx.confettiBurst(window.innerWidth * 0.5, window.innerHeight * 0.35, 65);
+    this.fx.floatText(window.innerWidth * 0.5, window.innerHeight * 0.3, '每日大寶箱 +60 金幣 +3 寶石！', '#f59e0b');
+    this.saveState();
+    this.render();
+  }
+
+  unlockAchievement(id, newlyList = null) {
+    if (!this.state.achievements) this.state.achievements = [];
+    if (this.state.achievements.includes(id)) return false;
+    const def = ACHIEVEMENTS.find((a) => a.id === id);
+    if (!def) return false;
+    this.state.achievements.push(id);
+    this.state.coins += def.reward;
+    if (Array.isArray(newlyList)) newlyList.push(def);
+    return true;
+  }
+
   loadState() {
     const fallback = {
       grade: 'g1',
@@ -336,6 +403,13 @@ class ChineseAdventureApp {
       totalAnswered: 0,
       totalCorrect: 0,
       skillStats: {},
+      recentQuestionIds: {},
+      seenQuestionIds: {},
+      lessonPlays: {},
+      achievements: [],
+      modeClears: {},
+      dailyProgress: null,
+      challengeMode: false,
       autoRead: true,
       showZhuyin: true,
     };
@@ -346,6 +420,11 @@ class ChineseAdventureApp {
       const merged = { ...fallback, ...parsed };
       if (!['k2', 'g1', 'g2'].includes(merged.grade)) merged.grade = 'g1';
       if (!merged.skillStats || typeof merged.skillStats !== 'object') merged.skillStats = {};
+      if (!merged.recentQuestionIds || typeof merged.recentQuestionIds !== 'object') merged.recentQuestionIds = {};
+      if (!merged.seenQuestionIds || typeof merged.seenQuestionIds !== 'object') merged.seenQuestionIds = {};
+      if (!merged.lessonPlays || typeof merged.lessonPlays !== 'object') merged.lessonPlays = {};
+      if (!Array.isArray(merged.achievements)) merged.achievements = [];
+      if (!merged.modeClears || typeof merged.modeClears !== 'object') merged.modeClears = {};
       if (merged.mistakes && typeof merged.mistakes === 'object') {
         const canonical = {};
         [
@@ -434,7 +513,7 @@ class ChineseAdventureApp {
       if (target && typeof target.scrollIntoView === 'function') {
         const rect = target.getBoundingClientRect();
         if (rect.bottom > window.innerHeight - 8 || rect.top < 0) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          target.scrollIntoView({ behavior: 'auto', block: 'nearest' });
         }
       }
     });
@@ -515,6 +594,7 @@ class ChineseAdventureApp {
 
   goHub() {
     this.clearAutoTimers();
+    this.fx.clear();
     this.sound.playTap();
     this.sound.stopSpeak();
     this.view = 'hub';
@@ -559,19 +639,123 @@ class ChineseAdventureApp {
     }
   }
 
+  selectRandomizedLessonQuestions(lesson, targetCount = 9) {
+    const pool = [...(lesson.questions || [])];
+    const count = Math.min(targetCount, pool.length);
+    const lastIds = (this.state.recentQuestionIds && this.state.recentQuestionIds[lesson.id]) || [];
+    const lastSet = new Set(lastIds);
+    const seenSet = new Set((this.state.seenQuestionIds && this.state.seenQuestionIds[lesson.id]) || []);
+    const isChallenge = Boolean(this.state.challengeMode);
+    const NEW_TYPES = new Set(['fill_blank', 'sort_bucket', 'link_pair', 'char_morph']);
+    const HARD_TYPES = new Set(['char_morph', 'fill_blank', 'sort_bucket', 'link_pair', 'typo', 'train']);
+
+    // Prioritize unseen -> not-in-last-run -> rest, each independently shuffled!
+    const scoreBucket = (q) => {
+      let tier = 0;
+      if (!seenSet.has(q.id)) tier = 0;
+      else if (!lastSet.has(q.id)) tier = 1;
+      else tier = 2;
+      if (isChallenge && (q.tier === 'challenge' || q.story || HARD_TYPES.has(q.type))) {
+        tier -= 0.6;
+      }
+      return tier;
+    };
+
+    const ordered = shuffle(pool).sort((a, b) => scoreBucket(a) - scoreBucket(b));
+    const picked = [];
+    const pickedIds = new Set();
+    const typeCounts = {};
+
+    const addQ = (q) => {
+      if (!q || pickedIds.has(q.id) || picked.length >= count) return false;
+      picked.push(q);
+      pickedIds.add(q.id);
+      typeCounts[q.type] = (typeCounts[q.type] || 0) + 1;
+      return true;
+    };
+
+    // 1. Guarantee 3 distinct flexible tactile mechanics (fill_blank, sort_bucket, link_pair, char_morph)
+    const newTypeOrder = shuffle(['fill_blank', 'sort_bucket', 'link_pair', 'char_morph']);
+    let newPicked = 0;
+    for (const nt of newTypeOrder) {
+      if (newPicked >= 3) break;
+      const cand = ordered.find((q) => q.type === nt && !pickedIds.has(q.id));
+      if (cand && addQ(cand)) newPicked++;
+    }
+
+    // 2. Guarantee at least 1 challenge / reading comprehension question
+    if (!picked.some((q) => q.tier === 'challenge' || q.story)) {
+      const chCand = ordered.find((q) => (q.tier === 'challenge' || q.story) && !pickedIds.has(q.id));
+      if (chCand) addQ(chCand);
+    }
+
+    // 3. Fill remaining slots prioritizing fresh/unseen & diverse types (max 2 per type on pass 1)
+    for (const q of ordered) {
+      if (picked.length >= count) break;
+      if (pickedIds.has(q.id)) continue;
+      if ((typeCounts[q.type] || 0) >= 2) continue;
+      if (NEW_TYPES.has(q.type) && newPicked >= 4) continue;
+      if (addQ(q) && NEW_TYPES.has(q.type)) newPicked++;
+    }
+
+    // 4. Fill any remaining slots if strict diversity cap left room
+    for (const q of ordered) {
+      if (picked.length >= count) break;
+      addQ(q);
+    }
+
+    // 5. Randomize order while placing a thrilling finale challenge at the end in standard mode
+    let finale = null;
+    if (!isChallenge) {
+      const challengeCands = shuffle(picked.filter((q) => (q.tier === 'challenge' || q.story) && q.id !== lastIds[lastIds.length - 1]));
+      finale = challengeCands[0] || shuffle(picked.filter((q) => q.tier === 'challenge' || q.story))[0] || null;
+    }
+
+    let body = finale ? picked.filter((q) => q.id !== finale.id) : [...picked];
+    body = shuffle(body);
+
+    // Guarantee first question is NEVER the same as last run's first question
+    if (lastIds.length > 0 && body.length > 1 && body[0].id === lastIds[0]) {
+      const swapIdx = 1 + Math.floor(Math.random() * (body.length - 1));
+      [body[0], body[swapIdx]] = [body[swapIdx], body[0]];
+    }
+
+    let finalList = finale ? [...body, finale] : body;
+
+    // Guarantee overall sequence is never identical to last run
+    if (lastIds.length === finalList.length && finalList.every((q, i) => q.id === lastIds[i]) && finalList.length > 2) {
+      [finalList[0], finalList[1]] = [finalList[1], finalList[0]];
+    }
+
+    const prepared = finalList.map((q) => this.prepareQuestion(q));
+    if (prepared.length > 0) {
+      prepared[prepared.length - 1]._isCrownFinale = true;
+    }
+
+    if (!this.state.recentQuestionIds) this.state.recentQuestionIds = {};
+    this.state.recentQuestionIds[lesson.id] = prepared.map((q) => q.id);
+    this.saveState();
+
+    return prepared;
+  }
+
   startLesson(lessonId) {
     const lesson = this.findAnyLesson(lessonId);
     if (!lesson) return;
     this.sound.playPop();
     this.activeLesson = lesson;
-    const questions = lesson.questions.map((q) => this.prepareQuestion(q));
+    const questions = this.selectRandomizedLessonQuestions(lesson, 9);
+    const prevPlays = (this.state.lessonPlays && this.state.lessonPlays[lesson.id]) || 0;
     this.launchSession({
       id: lesson.id,
+      lessonId: lesson.id,
       title: `${lesson.code}・${stripDisplayEmojis(lesson.title)}`,
       scene: lesson.scene,
       sky: lesson.sky,
       isBoss: false,
       isMistakeMode: false,
+      isReplay: prevPlays > 0,
+      isChallengeMode: Boolean(this.state.challengeMode),
       questions,
     });
   }
@@ -588,6 +772,7 @@ class ChineseAdventureApp {
     const extraCount = g === 'k2' ? 4 : g === 'g1' ? 5 : 6;
     const extras = shuffle(this.getBossExtras(g)).slice(0, extraCount);
     const combined = shuffle([...perLessonPool, ...extras]).slice(0, 12).map((q) => this.prepareQuestion(q));
+    if (combined.length > 0) combined[combined.length - 1]._isCrownFinale = true;
     const bossTitle = g === 'k2'
       ? '幼兒中班總複習・識字小狀元挑戰'
       : g === 'g1'
@@ -601,6 +786,7 @@ class ChineseAdventureApp {
       sky: ['#ffe4e6', '#fecdd3', '#fef9c3'],
       isBoss: true,
       isMistakeMode: false,
+      isChallengeMode: Boolean(this.state.challengeMode),
       questions: combined,
     });
   }
@@ -621,6 +807,7 @@ class ChineseAdventureApp {
     const pool = [];
     chosen.forEach((l) => { pool.push(...l.questions); });
     const questions = shuffle(pool).slice(0, Math.min(10, pool.length)).map((q) => this.prepareQuestion(q));
+    if (questions.length > 0) questions[questions.length - 1]._isCrownFinale = true;
     this.launchSession({
       id: `custom_${this.state.grade}`,
       title: `自選課次特訓（共 ${chosen.length} 課）`,
@@ -628,6 +815,7 @@ class ChineseAdventureApp {
       sky: chosen[0].sky,
       isBoss: false,
       isMistakeMode: false,
+      isChallengeMode: Boolean(this.state.challengeMode),
       questions,
     });
   }
@@ -649,12 +837,15 @@ class ChineseAdventureApp {
       sky: ['#e0f2fe', '#d1fae5', '#fef9c3'],
       isBoss: false,
       isMistakeMode: true,
+      isChallengeMode: false,
       questions,
     });
   }
 
   prepareQuestion(raw) {
     const q = JSON.parse(JSON.stringify(raw));
+    q._hintShown = false;
+    q._eliminatedOpts = [];
     if (q.options) {
       q.shuffledOptions = shuffle(q.options);
     }
@@ -702,6 +893,57 @@ class ChineseAdventureApp {
       q._memFlippedIds = [];
       q._memLock = false;
     }
+    if (q.type === 'fill_blank' && Array.isArray(q.answers)) {
+      q._blankSlots = q.answers.map(() => null);
+      q._lockedSlots = q.answers.map(() => false);
+      q._tiles = shuffle((q.tiles || []).map((text, idx) => ({ id: idx, text, used: false })));
+      q._activeSlot = 0;
+      q._fillRetries = 0;
+      q._fillMsg = '';
+    }
+    if (q.type === 'sort_bucket' && Array.isArray(q.items)) {
+      q._sortQueue = shuffle(q.items.map((it, idx) => ({ ...it, uid: idx })));
+      q._sortIdx = 0;
+      q._bucketSorted = {};
+      (q.buckets || []).forEach((b) => { q._bucketSorted[b.id] = []; });
+      q._sortWrongs = 0;
+      q._sortMsg = '';
+    }
+    if (q.type === 'link_pair' && Array.isArray(q.pairs)) {
+      q._linkLeft = shuffle(q.pairs.map((p, idx) => ({
+        id: idx,
+        k2: p.leftObj || null,
+        text: p.left || '',
+        tts: p.leftObj ? p.leftObj.tts : (p.left || ''),
+        matched: false,
+      })));
+      let rightArr = shuffle(q.pairs.map((p, idx) => ({
+        id: idx,
+        k2: p.rightObj || null,
+        text: p.right || '',
+        tts: p.rightObj ? p.rightObj.tts : (p.tts || p.right || ''),
+        matched: false,
+      })));
+      if (rightArr.length > 1 && rightArr.every((r, i) => r.id === q._linkLeft[i].id)) {
+        [rightArr[0], rightArr[1]] = [rightArr[1], rightArr[0]];
+      }
+      q._linkRight = rightArr;
+      q._selLeft = null;
+      q._selRight = null;
+      q._linkMatched = [];
+      q._linkWrongs = 0;
+      q._linkMsg = '';
+      q._linkMismatchPair = null;
+    }
+    if (q.type === 'char_morph' && Array.isArray(q.steps)) {
+      q._morphStep = 0;
+      q._morphDone = [];
+      q._morphWrongs = 0;
+      q._morphOptions = q.steps.map((st) => shuffle(st.options || []));
+      q._morphMsg = '';
+      q._morphBusy = false;
+      q._morphJustForged = false;
+    }
     return q;
   }
 
@@ -716,6 +958,10 @@ class ChineseAdventureApp {
       maxCombo: 0,
       earnedCoins: 0,
       earnedGems: 0,
+      hintsLeft: 2,
+      hintsUsed: 0,
+      feedbackPaused: false,
+      newlyUnlockedBadges: [],
       answered: false,
       isCorrect: false,
       pickedValue: null,
@@ -723,7 +969,7 @@ class ChineseAdventureApp {
       chestsClaimed: {},
       stageBuffer: true,
       finaleBuffer: false,
-      bufferDurationMs: 2100,
+      bufferDurationMs: 1650,
     };
     this.session = targetSession;
     this.view = 'play';
@@ -743,7 +989,7 @@ class ChineseAdventureApp {
     this.render();
     this.scrollToStage();
 
-    this.scheduleVoiceAwareFlow(introPromise, 1950, 380, () => {
+    this.scheduleVoiceAwareFlow(introPromise, 1550, 320, () => {
       if (this.view === 'play' && this.session === targetSession && targetSession.stageBuffer) {
         this.enterActiveStage();
       }
@@ -752,6 +998,7 @@ class ChineseAdventureApp {
 
   enterActiveStage() {
     this.clearAutoTimers();
+    this.fx.clear();
     const s = this.session;
     if (!s || this.view !== 'play') return;
     s.stageBuffer = false;
@@ -770,6 +1017,97 @@ class ChineseAdventureApp {
     }
   }
 
+  getHintText(q) {
+    if (q && q.hint) return q.hint;
+    const t = (q && q.type) || '';
+    if (t === 'bubble') return '仔細看框起來的國字，注意平翹舌與聲調喔！';
+    if (t === 'typo') return '慢慢默唸整句話，找出長得有點怪怪的形近字！';
+    if (t === 'alchemy') return '想想左邊或上面的部首代表什麼意思，就能拼出新字！';
+    if (t === 'train') return '先找句子的開頭主角，再依照通順順序掛上車廂！';
+    if (t === 'judge') return '回想課文故事細節，小心躲藏的小陷阱喔！';
+    if (t === 'memory' || t === 'k2_match') return '已幫你點亮一組閃閃發光的配對提示卡片！';
+    return '已幫你縮小範圍囉，仔細看看發光的提示吧！';
+  }
+
+  usePetHint() {
+    const s = this.session;
+    if (!s || s.answered || s.stageBuffer || s.finaleBuffer) return;
+    const q = s.questions[s.index];
+    if (!q || q._hintShown || s.hintsLeft <= 0) return;
+
+    s.hintsLeft--;
+    s.hintsUsed++;
+    q._hintShown = true;
+    q._hintText = this.getHintText(q);
+
+    // Smart mechanic-specific visual scaffolding
+    if (q.type === 'typo') {
+      if (!q.caughtBug && Array.isArray(q.chars)) {
+        q._hintCharRange = [Math.max(0, q.wrongIndex - 1), Math.min(q.chars.length - 1, q.wrongIndex + 1)];
+      } else if (Array.isArray(q.shuffledOptions)) {
+        const wrongs = shuffle(q.shuffledOptions.filter((o) => o !== q.answer));
+        q._eliminatedOpts = wrongs.slice(0, Math.min(2, Math.max(1, wrongs.length - 1)));
+      }
+    } else if (q.type === 'fill_blank' && Array.isArray(q._blankSlots)) {
+      const nextEmpty = q._blankSlots.findIndex((sl) => !sl);
+      if (nextEmpty >= 0) q._hintTileText = q.answers[nextEmpty];
+    } else if (q.type === 'sort_bucket' && Array.isArray(q._sortQueue)) {
+      const curItem = q._sortQueue[q._sortIdx];
+      if (curItem) q._hintBucketId = curItem.bucket;
+    } else if (q.type === 'link_pair' && Array.isArray(q._linkLeft)) {
+      const unm = q._linkLeft.find((n) => !n.matched);
+      if (unm) q._hintPairId = unm.id;
+    } else if (q.type === 'char_morph' && Array.isArray(q.steps)) {
+      const st = q.steps[q._morphStep];
+      if (st) q._hintMorphAns = st.answer;
+    } else if (q.type === 'train' && Array.isArray(q.answerOrder)) {
+      q._hintTrainText = q.answerOrder[q.hooked.length] || '';
+    } else if ((q.type === 'memory' || q.type === 'k2_match') && Array.isArray(q.memCards)) {
+      const unmCard = q.memCards.find((c) => !c.matched);
+      if (unmCard) q._hintPairId = unmCard.pairId;
+    } else if (Array.isArray(q.shuffledOptions) && q.answer && q.shuffledOptions.length >= 3) {
+      const wrongs = shuffle(q.shuffledOptions.filter((o) => o !== q.answer));
+      q._eliminatedOpts = wrongs.slice(0, Math.min(2, q.shuffledOptions.length - 2));
+    }
+
+    this.sound.playSparkleBurst();
+    this.fx.confettiBurst(window.innerWidth * 0.5, window.innerHeight * 0.25, 22);
+    if (this.state.autoRead) {
+      this.sound.speak(`小提示：${q._hintText}`);
+    }
+    this.render();
+  }
+
+  togglePauseFeedback() {
+    const s = this.session;
+    if (!s || !s.answered) return;
+    this.sound.playTap();
+    this.clearAutoTimers();
+    this.sound.stopSpeak();
+    s.feedbackPaused = true;
+    this.render();
+  }
+
+  evaluateLiveAchievements(s) {
+    if (!s) return [];
+    const newly = [];
+    if (s.maxCombo >= 5) this.unlockAchievement('combo_5', newly);
+    const mc = this.state.modeClears || {};
+    if ((mc.fill_blank || 0) >= 3) this.unlockAchievement('fill_master', newly);
+    if ((mc.sort_bucket || 0) >= 3) this.unlockAchievement('sort_master', newly);
+    if ((mc.link_pair || 0) >= 3) this.unlockAchievement('link_master', newly);
+    if ((mc.char_morph || 0) >= 3) this.unlockAchievement('morph_master', newly);
+    if ((this.state.unlockedPets || []).length >= 4) this.unlockAchievement('pet_collector', newly);
+    if (newly.length > 0) {
+      if (!Array.isArray(s.newlyUnlockedBadges)) s.newlyUnlockedBadges = [];
+      newly.forEach((b) => {
+        s.newlyUnlockedBadges.push(b);
+        s.earnedCoins += b.reward;
+      });
+    }
+    return newly;
+  }
+
   recordSkillProgress(q, isRight) {
     this.state.totalAnswered = (this.state.totalAnswered || 0) + 1;
     if (isRight) this.state.totalCorrect = (this.state.totalCorrect || 0) + 1;
@@ -779,6 +1117,23 @@ class ChineseAdventureApp {
     cur.total += 1;
     if (isRight) cur.right += 1;
     this.state.skillStats[meta.tag] = cur;
+
+    // Track per-lesson question bank exploration
+    const lidMatch = q && q.id && q.id.match(/^((?:k2|g[12])_L\d+)/);
+    if (lidMatch) {
+      const lid = lidMatch[1];
+      if (!this.state.seenQuestionIds) this.state.seenQuestionIds = {};
+      const arr = this.state.seenQuestionIds[lid] || [];
+      if (!arr.includes(q.id)) {
+        arr.push(q.id);
+        this.state.seenQuestionIds[lid] = arr;
+      }
+    }
+
+    if (isRight && q && ['fill_blank', 'sort_bucket', 'link_pair', 'char_morph'].includes(q.type)) {
+      if (!this.state.modeClears) this.state.modeClears = {};
+      this.state.modeClears[q.type] = (this.state.modeClears[q.type] || 0) + 1;
+    }
   }
 
   handleAnswer(isRight, pickedVal = null) {
@@ -790,6 +1145,7 @@ class ChineseAdventureApp {
     s.isCorrect = isRight;
     s.pickedValue = pickedVal;
     s.justOpenedChest = 0;
+    s.feedbackPaused = false;
 
     this.recordSkillProgress(q, isRight);
     const bodyExplain = cleanExplain(q.explain);
@@ -808,10 +1164,14 @@ class ChineseAdventureApp {
         if (!wasFever) this.sound.playFever();
       }
 
-      const gain = this.world.fever ? 24 : 12;
+      let gain = this.world.fever ? 24 : 12;
+      if (q._isCrownFinale) gain = Math.round(gain * 1.5);
+      if (s.isChallengeMode) gain = Math.round(gain * 1.5);
       this.state.coins += gain;
       s.earnedCoins += gain;
       this.bumpCoinChip();
+
+      const liveBadges = this.evaluateLiveAchievements(s);
 
       const stepNum = s.index + 1;
       let chestStep = 0;
@@ -826,7 +1186,9 @@ class ChineseAdventureApp {
         this.sound.playChest();
       }
 
-      const praise = PRAISE_BADGES[(s.correctCount + s.index) % PRAISE_BADGES.length];
+      const praise = liveBadges.length > 0
+        ? `解鎖勳章【${liveBadges[0].name}】！`
+        : PRAISE_BADGES[(s.correctCount + s.index) % PRAISE_BADGES.length];
       this.showDopaminePopup({
         coinGain: gain,
         isFever: this.world.fever,
@@ -883,6 +1245,13 @@ class ChineseAdventureApp {
         '_typoStep1Busy', '_trainBusy', '_lastClawPct', '_lastBowDeg',
         'memCards', 'memMatched', 'memPeeking',
         '_peekTimerSet', '_memFlippedIds', '_memLock',
+        '_hintShown', '_hintText', '_eliminatedOpts', '_hintCharRange',
+        '_hintTileText', '_hintBucketId', '_hintPairId', '_hintMorphAns', '_hintTrainText',
+        '_blankSlots', '_lockedSlots', '_tiles', '_activeSlot', '_fillRetries', '_fillMsg',
+        '_sortQueue', '_sortIdx', '_bucketSorted', '_sortWrongs', '_sortMsg',
+        '_linkLeft', '_linkRight', '_selLeft', '_selRight', '_linkMatched', '_linkWrongs', '_linkMsg', '_linkMismatchPair',
+        '_morphStep', '_morphDone', '_morphWrongs', '_morphOptions', '_morphMsg', '_morphBusy', '_morphJustForged',
+        '_isCrownFinale',
       ].forEach((k) => { delete cleanCopy[k]; });
       this.state.mistakes[q.id] = cleanCopy;
 
@@ -894,18 +1263,18 @@ class ChineseAdventureApp {
     // Estimate visual bar duration cleanly while guaranteeing speech NEVER gets cut off!
     const estChars = bodyExplain ? bodyExplain.length + 6 : 8;
     const hasVoices = this.sound.hasRealTtsVoices();
-    const minVisualMs = isRight ? 2150 : 2850;
+    const minVisualMs = isRight ? 2100 : 3800;
     const estTotalMs = (this.state.autoRead && hasVoices)
       ? Math.max(minVisualMs + 850, estChars * 255 + 950)
-      : minVisualMs + 150;
+      : minVisualMs + 200;
     s._autoAdvanceMs = estTotalMs;
 
     this.saveState();
     this.render();
     this.scrollFeedbackIntoView();
 
-    this.scheduleVoiceAwareFlow(speechPromise, minVisualMs, 850, () => {
-      if (this.view === 'play' && this.session === s && s.answered) {
+    this.scheduleVoiceAwareFlow(speechPromise, minVisualMs, isRight ? 850 : 1200, () => {
+      if (this.view === 'play' && this.session === s && s.answered && !s.feedbackPaused) {
         this.nextQuestion();
       }
     });
@@ -913,6 +1282,7 @@ class ChineseAdventureApp {
 
   nextQuestion() {
     this.clearAutoTimers();
+    this.fx.clear();
     const s = this.session;
     if (!s) return;
     this.sound.stopSpeak();
@@ -925,9 +1295,10 @@ class ChineseAdventureApp {
       s.isCorrect = false;
       s.pickedValue = null;
       s.justOpenedChest = 0;
+      s.feedbackPaused = false;
       s.stageBuffer = true;
       s.finaleBuffer = false;
-      s.bufferDurationMs = 2150;
+      s.bufferDurationMs = 1650;
 
       const nextQ = s.questions[s.index];
       const nextMeta = HERO_STAGE_META[(nextQ && nextQ._arcadeMode) || 'claw'] || HERO_STAGE_META.claw;
@@ -941,7 +1312,7 @@ class ChineseAdventureApp {
       this.render();
       this.scrollToStage();
 
-      this.scheduleVoiceAwareFlow(introPromise, 2000, 400, () => {
+      this.scheduleVoiceAwareFlow(introPromise, 1500, 320, () => {
         if (this.view === 'play' && this.session === s && s.stageBuffer) {
           this.enterActiveStage();
         }
@@ -949,7 +1320,7 @@ class ChineseAdventureApp {
     } else {
       s.stageBuffer = false;
       s.finaleBuffer = true;
-      s.bufferDurationMs = 1950;
+      s.bufferDurationMs = 1750;
       this.sound.playChest();
       this.fx.confettiBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 46);
 
@@ -960,7 +1331,7 @@ class ChineseAdventureApp {
       this.render();
       this.scrollToStage();
 
-      this.scheduleVoiceAwareFlow(finPromise, 1850, 380, () => {
+      this.scheduleVoiceAwareFlow(finPromise, 1650, 340, () => {
         if (this.view === 'play' && this.session === s && s.finaleBuffer) {
           this.finishSession();
         }
@@ -978,17 +1349,46 @@ class ChineseAdventureApp {
     const prev = this.state.stars[s.id] || 0;
     if (stars > prev) this.state.stars[s.id] = stars;
 
-    const clearBonus = s.isBoss ? 50 : 25;
+    const soloBonus = (s.hintsLeft || 0) * 10;
+    const clearBonus = (s.isBoss ? 50 : 25) + soloBonus;
     this.state.coins += clearBonus;
     s.earnedCoins += clearBonus;
+    s.soloBonus = soloBonus;
     this.state.gems += stars;
     s.earnedGems += stars;
     s.finalStars = stars;
+
+    // Increment daily quest & lesson play counter
+    const dp = this.ensureDailyProgress();
+    dp.cleared = (dp.cleared || 0) + 1;
+    if (s.lessonId) {
+      if (!this.state.lessonPlays) this.state.lessonPlays = {};
+      this.state.lessonPlays[s.lessonId] = (this.state.lessonPlays[s.lessonId] || 0) + 1;
+    }
 
     if (s.isBoss && stars === 3 && !this.state.unlockedPets.includes('dragon')) {
       this.state.unlockedPets.push('dragon');
       s.unlockedSpecialDragon = true;
     }
+
+    // Evaluate remaining end-of-session achievements (preserving live-unlocked badges)
+    const newly = [];
+    this.unlockAchievement('first_clear', newly);
+    if (s.maxCombo >= 5) this.unlockAchievement('combo_5', newly);
+    if (s.correctCount === s.questions.length && s.questions.length >= 6) this.unlockAchievement('perfect_run', newly);
+    if (s.isReplay) this.unlockAchievement('replay_explorer', newly);
+    if (s.isBoss && stars >= 2) this.unlockAchievement('boss_slayer', newly);
+    const mc = this.state.modeClears || {};
+    if ((mc.fill_blank || 0) >= 3) this.unlockAchievement('fill_master', newly);
+    if ((mc.sort_bucket || 0) >= 3) this.unlockAchievement('sort_master', newly);
+    if ((mc.link_pair || 0) >= 3) this.unlockAchievement('link_master', newly);
+    if ((mc.char_morph || 0) >= 3) this.unlockAchievement('morph_master', newly);
+    if ((this.state.unlockedPets || []).length >= 4) this.unlockAchievement('pet_collector', newly);
+    if (!Array.isArray(s.newlyUnlockedBadges)) s.newlyUnlockedBadges = [];
+    newly.forEach((b) => {
+      s.newlyUnlockedBadges.push(b);
+      s.earnedCoins += b.reward;
+    });
 
     this.saveState();
     this.world.fever = false;
@@ -1034,6 +1434,9 @@ class ChineseAdventureApp {
       } else {
         won = PET_CATALOG[Math.floor(Math.random() * PET_CATALOG.length)];
         this.state.gems += 5;
+      }
+      if (this.state.unlockedPets.length >= 4) {
+        this.unlockAchievement('pet_collector');
       }
       this.state.equippedPet = won.id;
       this.world.setPet(won.id);
@@ -1123,7 +1526,9 @@ class ChineseAdventureApp {
     if (actorEl) {
       if (this.view === 'gacha' || lessonArt) {
         actorEl.innerHTML = '';
+        if (stageWrap) stageWrap.classList.remove('has-hero-actor');
       } else {
+        if (stageWrap) stageWrap.classList.add('has-hero-actor');
         actorEl.innerHTML = `
           <button type="button" class="pixar-actor-card" id="btn-pixar-actor" title="點點守護夥伴！">
             <img class="pixar-actor-img" src="${badgeArt}" alt="${escapeHtml(currentPet.name)}" />
@@ -1271,6 +1676,11 @@ class ChineseAdventureApp {
     const bossStars = this.state.stars[`boss_${g}`] || 0;
     const earnedStars = lessons.reduce((acc, l) => acc + (this.state.stars[l.id] || 0), 0);
     const maxStars = lessons.length * 3;
+    const dp = this.ensureDailyProgress();
+    const dailyCleared = Math.min(3, dp.cleared || 0);
+    const dailyPct = Math.round((dailyCleared / 3) * 100);
+    const achCount = (this.state.achievements || []).length;
+    const isChallenge = Boolean(this.state.challengeMode);
 
     deck.innerHTML = `
       <div class="hub-world-topbar">
@@ -1281,17 +1691,54 @@ class ChineseAdventureApp {
           </button>
           <button id="tab-grade-1" class="grade-island-tab ${g === 'g1' ? 'is-active g1-theme' : ''}">
             <span class="grade-tab-main">國小一年級</span>
-            <span class="grade-tab-sub">115 南一版下學期</span>
+            <span class="grade-tab-sub">115 南一版上學期</span>
           </button>
           <button id="tab-grade-2" class="grade-island-tab ${g === 'g2' ? 'is-active g2-theme' : ''}">
             <span class="grade-tab-main">國小二年級</span>
-            <span class="grade-tab-sub">115 南一版下學期</span>
+            <span class="grade-tab-sub">115 南一版上學期</span>
           </button>
         </div>
 
-        <div class="hub-star-summary">
-          ${renderStarsSvg(3, 20)}
-          <span>本章節星章 <strong>${earnedStars} / ${maxStars}</strong></span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-hub-trophy" class="hub-trophy-chip" title="查看冒險榮譽勳章">
+            ${iconTrophyBadge(19)} <span>勳章 ${achCount} / ${ACHIEVEMENTS.length}</span>
+          </button>
+          <div class="hub-star-summary">
+            ${renderStarsSvg(3, 20)}
+            <span>本章節星章 <strong>${earnedStars} / ${maxStars}</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-engagement-bar">
+        <div class="daily-quest-banner">
+          <div class="daily-quest-left">
+            ${iconMilestoneChest(dp.claimed, true, 34)}
+            <div class="daily-quest-info">
+              <div class="daily-quest-title">
+                今日冒險任務：完成 ${dailyCleared} / 3 回合闖關${dp.claimed ? '（已領取今日大寶箱！）' : '領 +60 金幣 ＆ +3 寶石'}
+              </div>
+              <div class="daily-quest-track">
+                <div class="daily-quest-fill" style="width:${dailyPct}%"></div>
+              </div>
+            </div>
+          </div>
+          ${dailyCleared >= 3 && !dp.claimed ? `
+            <button type="button" id="btn-claim-daily" class="toy-btn coral sm">領取大寶箱</button>
+          ` : ''}
+        </div>
+
+        <div class="mode-challenge-card ${isChallenge ? 'is-challenge' : ''}">
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:900;color:${isChallenge ? '#9a3412' : '#3730a3'};line-height:1.35;">
+            ${isChallenge ? iconLightningChallenge(18) : iconDiceRandom(18)}
+            <span>${isChallenge ? '學霸模式・高階互動題優先＋1.5 倍金幣' : '每次進入皆隨機出題・順序與題型都不同'}</span>
+          </div>
+          <div class="mode-switch-group" role="group" aria-label="切換挑戰難度">
+            <button type="button" id="btn-mode-std" class="mode-pill-btn ${!isChallenge ? 'is-active' : ''}">標準冒險</button>
+            <button type="button" id="btn-mode-chal" class="mode-pill-btn ${isChallenge ? 'is-active is-bolt' : ''}">
+              ${iconLightningChallenge(15)} <span>學霸挑戰</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1303,7 +1750,7 @@ class ChineseAdventureApp {
               <h2 class="portal-title">${isK2 ? '識字狀元總挑戰' : '魔王總複習決戰'}</h2>
               ${renderStarsSvg(bossStars, 18)}
             </div>
-            <p class="portal-desc">跨課綜合精選 12 關・三星通關解鎖傳說神獸</p>
+            <p class="portal-desc">跨課隨機 12 關大考驗・三星通關解鎖傳說神獸</p>
           </div>
           <button id="btn-start-boss" class="toy-btn coral portal-cta-btn">立即挑戰</button>
         </div>
@@ -1312,7 +1759,7 @@ class ChineseAdventureApp {
           <div class="portal-crest">${iconCompassQuest(40)}</div>
           <div class="portal-info">
             <h2 class="portal-title">自選課次特訓</h2>
-            <p class="portal-desc">自由勾選段考或月考範圍，集中強化練習</p>
+            <p class="portal-desc">自由勾選段考或月考範圍，隨機抽題強化練習</p>
           </div>
           <button id="btn-open-custom" class="toy-btn primary portal-cta-btn">選擇範圍</button>
         </div>
@@ -1330,7 +1777,7 @@ class ChineseAdventureApp {
       </div>
 
       <div class="hub-section-heading">
-        <h2 class="hub-section-title">${isK2 ? '選擇主題島嶼・邊玩邊學注音與國字' : '選擇課次島嶼・每課 9 關主題遊戲挑戰'}</h2>
+        <h2 class="hub-section-title">${isK2 ? '選擇主題島嶼・每關 15 題隨機抽出 9 關互動冒險' : '選擇課次島嶼・每課 16 題大題庫隨機抽出 9 關多元互動'}</h2>
       </div>
 
       <div class="lessons-grid" id="lessons-grid"></div>
@@ -1339,6 +1786,11 @@ class ChineseAdventureApp {
     document.getElementById('tab-grade-k2').onclick = () => this.switchGrade('k2');
     document.getElementById('tab-grade-1').onclick = () => this.switchGrade('g1');
     document.getElementById('tab-grade-2').onclick = () => this.switchGrade('g2');
+    document.getElementById('btn-hub-trophy').onclick = () => this.openReport();
+    document.getElementById('btn-mode-std').onclick = () => this.setChallengeMode(false);
+    document.getElementById('btn-mode-chal').onclick = () => this.setChallengeMode(true);
+    const claimBtn = document.getElementById('btn-claim-daily');
+    if (claimBtn) claimBtn.onclick = () => this.claimDailyReward();
     document.getElementById('btn-start-boss').onclick = () => this.startBossBattle();
     document.getElementById('btn-open-custom').onclick = () => this.openCustomPicker();
     const mBtn = document.getElementById('btn-start-mistakes');
@@ -1351,6 +1803,9 @@ class ChineseAdventureApp {
       const isLessonK2 = l.id.startsWith('k2_');
       const lCfg = LESSON_FX_CONFIG[l.id] || {};
       const focusText = lCfg.focus || '核心字詞・語句理解・9 關互動闖關';
+      const bankSize = (l.questions && l.questions.length) || 9;
+      const seenCount = Math.min(bankSize, ((this.state.seenQuestionIds && this.state.seenQuestionIds[l.id]) || []).length);
+      const isExploredAll = seenCount >= bankSize && bankSize > 0;
 
       const card = document.createElement('div');
       card.className = 'lesson-card lesson-card-3d';
@@ -1365,13 +1820,16 @@ class ChineseAdventureApp {
         </div>
         <div class="lesson-card-body">
           <h3 class="lesson-name">${this.fmtText(l.title)}</h3>
+          <span class="lesson-explore-pill ${isExploredAll ? 'is-complete' : ''}">
+            ${iconDiceRandom(15)} <span>隨機 ${bankSize} 題・已探索 ${seenCount}/${bankSize}</span>
+          </span>
           <p class="lesson-focus-meta">${renderVerticalZhuyin(focusText, 'inline')}</p>
           <div class="lesson-btn-row">
             <button type="button" class="toy-btn sun sm lesson-action-btn" id="study-${l.id}">
               ${iconBookCards(17)} <span>${isLessonK2 ? '字卡導讀' : '課前導讀'}</span>
             </button>
             <button type="button" class="toy-btn primary sm lesson-action-btn" id="play-${l.id}">
-              ${iconPlayTriangle(15)} <span>進入闖關</span>
+              ${iconPlayTriangle(15)} <span>隨機闖關</span>
             </button>
           </div>
         </div>
@@ -1609,18 +2067,38 @@ class ChineseAdventureApp {
     const mode = q._arcadeMode || 'claw';
     const meta = HERO_STAGE_META[mode] || HERO_STAGE_META.claw;
     const skillMeta = getQuestionSkillMeta(q);
+    const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
+    const petImg = this.getPetArt(currentPet.id);
+    const canHint = !s.answered && !q._hintShown && (s.hintsLeft || 0) > 0;
 
     deck.innerHTML = `
       <div class="game-cabinet-shell" id="command-deck" style="--stage-accent:${meta.accent};">
         ${this.renderGameTopHud(s, true)}
 
         <div class="game-task-signboard">
-          <div class="task-sign-pills">
-            <span class="task-mode-crest">${renderVerticalZhuyin(q._arcadeBadge || meta.badge, 'inline')}</span>
-            <span class="task-skill-pill">${escapeHtml(skillMeta.tag)}</span>
-            ${s.combo >= 2 ? `<span class="task-combo-pill ${s.combo >= 3 ? 'is-fever' : ''}">${s.combo} 連擊${s.combo >= 3 ? '・雙倍金幣' : ''}</span>` : ''}
+          <div class="task-sign-top-bar">
+            <div class="task-sign-pills">
+              <span class="task-mode-crest">${renderVerticalZhuyin(q._arcadeBadge || meta.badge, 'inline')}</span>
+              <span class="task-skill-pill">${escapeHtml(skillMeta.tag)}</span>
+              ${q._isCrownFinale ? `<span class="task-crown-pill">${iconTrophyBadge(15)} <span>壓軸挑戰・1.5 倍金幣</span></span>` : ''}
+              ${s.isChallengeMode ? `<span class="task-crown-pill">${iconLightningChallenge(14)} <span>學霸 1.5x</span></span>` : ''}
+              ${s.combo >= 2 ? `<span class="task-combo-pill ${s.combo >= 3 ? 'is-fever' : ''}">${s.combo} 連擊${s.combo >= 3 ? '・雙倍金幣' : ''}</span>` : ''}
+            </div>
+            ${!s.answered ? `
+              <button type="button" id="btn-pet-hint" class="pet-hint-btn" ${!canHint ? 'disabled' : ''} title="向守護夥伴求救一次提示（未使用過關可換額外金幣！）">
+                <img class="pet-hint-avatar" src="${petImg}" alt="" />
+                ${iconHintBulb(16)}
+                <span>${q._hintShown ? '已開啟錦囊' : `夥伴錦囊（${s.hintsLeft}）`}</span>
+              </button>
+            ` : ''}
           </div>
           <h2 class="question-prompt">${this.fmtText(q.prompt, q)}</h2>
+          ${q._hintShown && q._hintText ? `
+            <div class="pet-hint-bubble" id="pet-hint-bubble">
+              <img class="pet-hint-avatar" src="${petImg}" alt="" />
+              <span><strong>${escapeHtml(currentPet.name)}小提示：</strong>${this.fmtText(q._hintText, q)}</span>
+            </div>
+          ` : ''}
         </div>
 
         ${q.story ? `
@@ -1638,6 +2116,8 @@ class ChineseAdventureApp {
     `;
 
     document.getElementById('btn-play-exit').onclick = () => this.goHub();
+    const hintBtn = document.getElementById('btn-pet-hint');
+    if (hintBtn && canHint) hintBtn.onclick = () => this.usePetHint();
     const speakBtn = document.getElementById('btn-speak-now');
     if (speakBtn) {
       speakBtn.onclick = () => {
@@ -1651,7 +2131,15 @@ class ChineseAdventureApp {
     const arena = document.getElementById('interactive-arena');
     const isK2 = Boolean(q.id && q.id.startsWith('k2_'));
 
-    if (mode === 'dart') {
+    if (mode === 'fill_blank') {
+      this.renderFillBlankMode(arena, q, s);
+    } else if (mode === 'sort_bucket') {
+      this.renderSortBucketMode(arena, q, s);
+    } else if (mode === 'link_pair') {
+      this.renderLinkPairMode(arena, q, s);
+    } else if (mode === 'char_morph') {
+      this.renderCharMorphMode(arena, q, s);
+    } else if (mode === 'dart') {
       if (isK2) this.renderK2SoundMode(arena, q, s, true);
       else this.renderDartMode(arena, q, s);
     } else if (mode === 'bubble_pop') {
@@ -1684,6 +2172,10 @@ class ChineseAdventureApp {
       this.renderClawMode(arena, q, s);
     }
 
+    if (q._hintShown && !s.answered) {
+      this.applyVisualHintOverlay(arena, q, s);
+    }
+
     if (s.answered) {
       const fb = document.getElementById('feedback-zone');
       const isLast = s.index + 1 >= s.questions.length;
@@ -1703,22 +2195,71 @@ class ChineseAdventureApp {
                 ${s.isCorrect ? '答對過關！' : '重點解析'}
               </span>
               <span class="feedback-skill-chip">能力重點：${escapeHtml(skillMeta.tag)}</span>
-              <span class="voice-sync-pill ${speakingNow ? '' : 'done-speaking'}" id="voice-sync-status">
-                <span class="voice-dot ${speakingNow ? 'live' : 'done'}"></span>
-                <span>${speakingNow ? '語音詳解朗讀中・聽完自動下一關' : (isLast ? '準備開啟終極寶箱…' : '準備前往下一關…')}</span>
-              </span>
+              ${s.feedbackPaused ? `
+                <span class="feedback-pause-active-pill" id="voice-sync-status">已暫停閱讀・看完請按下一關</span>
+              ` : `
+                <span class="voice-sync-pill ${speakingNow ? '' : 'done-speaking'}" id="voice-sync-status">
+                  <span class="voice-dot ${speakingNow ? 'live' : 'done'}"></span>
+                  <span>${speakingNow ? '語音詳解朗讀中・聽完自動下一關' : (isLast ? '準備開啟終極寶箱…' : '準備前往下一關…')}</span>
+                </span>
+              `}
             </div>
             <div class="feedback-explain-body">${this.fmtText(bodyExplain)}</div>
-            <div class="auto-advance-track">
-              <div class="auto-advance-fill"></div>
-            </div>
+            ${!s.feedbackPaused ? `
+              <div class="auto-advance-track">
+                <div class="auto-advance-fill"></div>
+              </div>
+            ` : ''}
           </div>
-          <button type="button" id="btn-next-q" class="toy-btn ${s.isCorrect ? 'mint' : 'orange'} feedback-next-btn">
-            <span>${isLast ? '開啟寶箱' : '下一關'}</span> ${iconPlayTriangle(14)}
-          </button>
+          <div class="feedback-btn-col">
+            <button type="button" id="btn-next-q" class="toy-btn ${s.isCorrect ? 'mint' : 'orange'} feedback-next-btn">
+              <span>${isLast ? '開啟寶箱' : (s.feedbackPaused ? '看完了・下一關' : '下一關')}</span> ${iconPlayTriangle(14)}
+            </button>
+            ${!s.feedbackPaused ? `
+              <button type="button" id="btn-pause-fb" class="toy-btn sm feedback-pause-btn">停住看詳解</button>
+            ` : ''}
+          </div>
         </div>
       `;
       document.getElementById('btn-next-q').onclick = () => this.nextQuestion();
+      const pauseBtn = document.getElementById('btn-pause-fb');
+      if (pauseBtn) pauseBtn.onclick = () => this.togglePauseFeedback();
+    }
+  }
+
+  applyVisualHintOverlay(arena, q, s) {
+    if (!arena || !q || s.answered) return;
+    if (Array.isArray(q._eliminatedOpts) && q._eliminatedOpts.length && Array.isArray(q.shuffledOptions)) {
+      const elimSet = new Set(q._eliminatedOpts);
+      arena.querySelectorAll('[data-opt-idx]').forEach((btn) => {
+        const idx = Number(btn.dataset.optIdx);
+        const val = q.shuffledOptions[idx];
+        if (elimSet.has(val)) {
+          btn.classList.add('hint-eliminated');
+          btn.disabled = true;
+        }
+      });
+    }
+    if (q.type === 'typo' && !q.caughtBug && Array.isArray(q._hintCharRange)) {
+      const [lo, hi] = q._hintCharRange;
+      for (let i = lo; i <= hi; i++) {
+        const el = document.getElementById(`char-tile-${i}`);
+        if (el) el.classList.add('hint-glow-target');
+      }
+    }
+    if (q.type === 'train' && q._hintTrainText) {
+      arena.querySelectorAll('.train-pool-car-btn').forEach((btn) => {
+        const idx = Number(btn.dataset.optIdx);
+        const car = q.poolCarriages && q.poolCarriages[idx];
+        if (car && car.text === q._hintTrainText) {
+          btn.classList.add('hint-glow-target');
+        }
+      });
+    }
+    if ((q.type === 'memory' || q.type === 'k2_match') && typeof q._hintPairId === 'number') {
+      arena.querySelectorAll(`.mem-card-btn[data-pair-id="${q._hintPairId}"]`).forEach((btn) => {
+        if (!btn.classList.contains('is-matched')) btn.classList.add('hint-glow-target');
+      });
     }
   }
 
@@ -1808,7 +2349,7 @@ class ChineseAdventureApp {
 
           <div class="stage-ready-top-row">
             <span class="stage-ready-step-pill">第 ${stepNo} / ${total} 關・準備登場</span>
-            <span class="stage-ready-mode-tag">${renderVerticalZhuyin(meta.badge, 'inline')}</span>
+            <span class="stage-ready-mode-tag">${renderVerticalZhuyin(q._arcadeBadge || meta.badge, 'inline')}</span>
           </div>
 
           <div class="stage-ready-hero-showcase anim-${mode}">
@@ -1982,7 +2523,7 @@ class ChineseAdventureApp {
     btn.innerHTML = `
       ${leadGraphicHtml ? `<span class="arcade-opt-prop">${leadGraphicHtml}</span>` : ''}
       <span class="arcade-opt-content">${bodyHtml}</span>
-      ${allowSpeakChip ? `<span role="button" tabindex="0" class="opt-speak-chip" title="聽這個選項的發音">${iconSpeaker(true, 16)}</span>` : ''}
+      ${allowSpeakChip ? `<span class="opt-speak-chip" title="聽這個選項的發音">${iconSpeaker(true, 16)}</span>` : ''}
     `;
 
     const spk = btn.querySelector('.opt-speak-chip');
@@ -2531,10 +3072,14 @@ class ChineseAdventureApp {
       btn.onclick = () => {
         if (s.answered || q._bubbleBusy) return;
         q._bubbleBusy = true;
+        btn.classList.add('is-popping');
         this.sound.playPop();
         const r = btn.getBoundingClientRect();
         const originEl = wandGroup || sealRig;
-        const wr = originEl ? originEl.getBoundingClientRect() : { left: r.left, top: r.top - 80, width: 0, height: 0 };
+        let wr = originEl ? originEl.getBoundingClientRect() : null;
+        if (!wr || (!wr.width && !wr.height)) {
+          wr = { left: r.left, top: r.top - 80, width: r.width, height: 0 };
+        }
         this.fx.flyItem(
           wr.left + wr.width / 2,
           wr.top + wr.height / 2,
@@ -3071,10 +3616,14 @@ class ChineseAdventureApp {
         btn.onclick = () => {
           if (s.answered || q._bubbleBusy) return;
           q._bubbleBusy = true;
+          btn.classList.add('is-popping');
           this.sound.playPop();
           const r = btn.getBoundingClientRect();
           const originEl = wandGroup || sealRig;
-          const wr = originEl ? originEl.getBoundingClientRect() : { left: r.left, top: r.top - 80, width: 0, height: 0 };
+          let wr = originEl ? originEl.getBoundingClientRect() : null;
+          if (!wr || (!wr.width && !wr.height)) {
+            wr = { left: r.left, top: r.top - 80, width: r.width, height: 0 };
+          }
           this.fx.flyItem(
             wr.left + wr.width / 2,
             wr.top + wr.height / 2,
@@ -3145,7 +3694,7 @@ class ChineseAdventureApp {
       btn.innerHTML = `
         <span class="arcade-opt-prop">${getMagicPotionSvg(idx)}</span>
         <span class="k2-zy-opt-center">${renderVerticalZhuyin(opt, 'bubble')}</span>
-        <span role="button" tabindex="0" class="opt-speak-chip" title="聽注音發音">${iconSpeaker(true, 16)}</span>
+        <span class="opt-speak-chip" title="聽注音發音">${iconSpeaker(true, 16)}</span>
       `;
       const spk = btn.querySelector('.opt-speak-chip');
       if (spk) {
@@ -3244,15 +3793,622 @@ class ChineseAdventureApp {
     });
   }
 
+  renderFillBlankMode(arena, q, s) {
+    const slots = q._blankSlots || q.answers.map(() => null);
+    const locked = q._lockedSlots || q.answers.map(() => false);
+    const tiles = q._tiles || [];
+    const activeSlot = Math.max(0, Math.min(q.answers.length - 1, q._activeSlot || 0));
+
+    let blankCursor = 0;
+    const sentenceHtml = (q.segments || []).map((seg) => {
+      if (seg !== null) {
+        return `<span class="fill-seg-text">${this.fmtText(seg, q)}</span>`;
+      }
+      const bIdx = blankCursor++;
+      const filled = slots[bIdx];
+      let cls = 'fill-blank-slot';
+      let content = '？';
+      if (s.answered) {
+        const expected = q.answers[bIdx];
+        const ok = filled && filled.text === expected;
+        cls += ok ? ' correct-pick' : ' wrong-pick';
+        content = this.renderFillToken(expected, q);
+      } else if (filled) {
+        cls += locked[bIdx] ? ' is-locked-good' : ' is-filled';
+        content = this.renderFillToken(filled.text, q);
+      } else if (bIdx === activeSlot) {
+        cls += ' is-active';
+      }
+      return `<button type="button" class="${cls}" data-blank-idx="${bIdx}" ${s.answered || locked[bIdx] ? 'disabled' : ''}>${content}</button>`;
+    }).join('');
+
+    arena.innerHTML = `
+      <div class="fill-blank-stage">
+        <div class="fill-hero-header">
+          <div class="wand-hero-rig" id="wand-hero-rig">${getHeroRigByMode('fill_blank')}</div>
+        </div>
+        ${q._fillMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._fillMsg)}</div>` : ''}
+        <div class="fill-sentence-scroll" id="fill-sentence-scroll">${sentenceHtml}</div>
+        <div class="fill-tiles-tray" id="fill-tiles-tray"></div>
+      </div>
+    `;
+
+    // Clicking a blank slot selects it (or clears it if filled & unlocked)
+    arena.querySelectorAll('.fill-blank-slot').forEach((slotBtn) => {
+      const bIdx = Number(slotBtn.dataset.blankIdx);
+      slotBtn.onclick = () => {
+        if (s.answered || locked[bIdx]) return;
+        this.sound.playTap();
+        if (slots[bIdx]) {
+          const prev = slots[bIdx];
+          const orig = tiles.find((t) => t.id === prev.id);
+          if (orig) orig.used = false;
+          slots[bIdx] = null;
+        }
+        q._activeSlot = bIdx;
+        this.render();
+      };
+    });
+
+    const tray = document.getElementById('fill-tiles-tray');
+    const wandRig = document.getElementById('wand-hero-rig');
+    const isK2 = Boolean(q.id && q.id.startsWith('k2_'));
+
+    tiles.forEach((tile, tIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `fill-tile-btn ${tile.used ? 'is-used' : ''}`;
+      btn.dataset.optIdx = tIdx;
+      btn.dataset.tileText = tile.text;
+      if (q._hintShown && !s.answered && q._hintTileText === tile.text && !tile.used) {
+        btn.classList.add('hint-glow-target');
+      }
+      const tokenHtml = this.renderFillToken(tile.text, q);
+      btn.innerHTML = `
+        <span>${tokenHtml}</span>
+        ${isK2 || q.optZhuyin ? `<span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 15)}</span>` : ''}
+      `;
+      const spk = btn.querySelector('.opt-speak-chip');
+      if (spk) {
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.sound.speak(tile.text);
+        };
+      }
+      btn.onclick = () => {
+        if (s.answered || tile.used || q._fillBusy) return;
+        // Find target blank: activeSlot if empty, else first empty slot
+        let targetIdx = (!slots[activeSlot] && !locked[activeSlot])
+          ? activeSlot
+          : slots.findIndex((sl, idx) => !sl && !locked[idx]);
+        if (targetIdx < 0) return;
+
+        tile.used = true;
+        slots[targetIdx] = tile;
+        q._fillMsg = '';
+        if (wandRig) wandRig.classList.add('wand-casting');
+        this.sound.playPop();
+
+        const nextEmpty = slots.findIndex((sl, idx) => !sl && !locked[idx]);
+        if (nextEmpty >= 0) {
+          q._activeSlot = nextEmpty;
+          if (q._hintShown) q._hintTileText = q.answers[nextEmpty];
+          this.render();
+          return;
+        }
+
+        // All blanks filled -> evaluate!
+        const allOk = q.answers.every((ans, idx) => slots[idx] && slots[idx].text === ans);
+        if (allOk) {
+          q._fillBusy = true;
+          this.render();
+          const sc = document.getElementById('fill-sentence-scroll');
+          const r = sc ? sc.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+          this.fx.confettiBurst(r.left + r.width / 2, r.top + r.height / 2, 34);
+          setTimeout(() => {
+            q._fillBusy = false;
+            this.handleAnswer(true, q.answers.join('／'));
+          }, 260);
+        } else if ((q._fillRetries || 0) < 1) {
+          q._fillRetries = (q._fillRetries || 0) + 1;
+          let keptRight = 0;
+          q.answers.forEach((ans, idx) => {
+            if (slots[idx] && slots[idx].text === ans) {
+              locked[idx] = true;
+              keptRight++;
+            } else if (slots[idx]) {
+              const orig = tiles.find((t) => t.id === slots[idx].id);
+              if (orig) orig.used = false;
+              slots[idx] = null;
+            }
+          });
+          const retrySlot = slots.findIndex((sl) => !sl);
+          q._activeSlot = retrySlot >= 0 ? retrySlot : 0;
+          if (q._hintShown && retrySlot >= 0) q._hintTileText = q.answers[retrySlot];
+          q._fillMsg = keptRight > 0
+            ? '已經答對一格囉！幫發光的空格換一張字塊，再試一次保住連擊！'
+            : '差一點點喔！已退回發光字塊，再試一次保住連擊！';
+          this.sound.playWrong();
+          if (this.state.autoRead) this.sound.speak('差一點點喔！再換一張字塊試試看！');
+          this.render();
+        } else {
+          this.handleAnswer(false, slots.map((sl) => (sl ? sl.text : '')).join('／'));
+        }
+      };
+      tray.appendChild(btn);
+    });
+  }
+
+  renderFillToken(text, q) {
+    if (q && q.optZhuyin && q.optZhuyin[text]) {
+      return renderCharWithZhuyin(text, q.optZhuyin[text], 'k2ruby');
+    }
+    return this.fmtText(text, q);
+  }
+
+  renderSortBucketMode(arena, q, s) {
+    const queue = q._sortQueue || [];
+    const idx = q._sortIdx || 0;
+    const total = queue.length;
+    const curItem = idx < total ? queue[idx] : null;
+    const buckets = q.buckets || [];
+    const sortedMap = q._bucketSorted || {};
+
+    let spotlightHtml = '';
+    if (s.answered || !curItem) {
+      spotlightHtml = `<div class="sort-progress-pill" style="background:#d1fae5;border-color:#10b981;color:#065f46;">全數 ${total} 張卡片分類完成！</div>`;
+    } else if (curItem.word && curItem.zy) {
+      spotlightHtml = `
+        <button type="button" class="sort-spotlight-card" id="btn-sort-card" title="點我聽發音">
+          <span class="k2-clue-illus">${getK2WordIllustrationSvg(curItem.word)}</span>
+          <span>${renderCharWithZhuyin(curItem.word, curItem.zy, 'k2ruby')}</span>
+          ${iconSpeaker(true, 18)}
+        </button>
+        <div class="sort-card-tap-hint">點下方左邊或右邊的寶箱，把這張卡放進去！</div>
+      `;
+    } else {
+      spotlightHtml = `
+        <button type="button" class="sort-spotlight-card" id="btn-sort-card" title="點我聽發音">
+          <span>${this.fmtText(curItem.text, q)}</span>
+          ${iconSpeaker(true, 18)}
+        </button>
+        <div class="sort-card-tap-hint">點下方左邊或右邊的寶箱，把這張卡分類放進去！</div>
+      `;
+    }
+
+    arena.innerHTML = `
+      <div class="sort-bucket-stage">
+        <div class="sort-top-strip">
+          <div class="sorter-hero-rig">${getHeroRigByMode('sort_bucket')}</div>
+          <div class="sort-progress-pill">分類進度：${Math.min(idx, total)} / ${total} 張</div>
+        </div>
+        ${q._sortMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._sortMsg)}</div>` : ''}
+        <div class="sort-active-card-zone">${spotlightHtml}</div>
+        <div class="sort-buckets-grid" id="sort-buckets-grid"></div>
+      </div>
+    `;
+
+    const cardBtn = document.getElementById('btn-sort-card');
+    if (cardBtn && curItem) {
+      cardBtn.onclick = () => {
+        this.sound.playPop();
+        this.sound.speak(curItem.tts || curItem.text);
+      };
+    }
+
+    const grid = document.getElementById('sort-buckets-grid');
+    buckets.forEach((b, bIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `sort-chest-btn bucket-${bIdx % 2}`;
+      btn.dataset.bucketId = b.id;
+      btn.dataset.optIdx = bIdx;
+      if (q._hintShown && !s.answered && curItem && q._hintBucketId === b.id) {
+        btn.classList.add('hint-glow-target');
+      }
+      const caught = sortedMap[b.id] || [];
+      btn.innerHTML = `
+        ${iconMilestoneChest(caught.length > 0, false, 30)}
+        <div class="sort-chest-title">${this.fmtText(b.label, q)}</div>
+        ${b.sub ? `<div class="sort-chest-sub">${this.fmtText(b.sub, q)}</div>` : ''}
+        <div class="sort-caught-chips">
+          ${caught.map((it) => `<span class="sort-caught-chip">${escapeHtml(it.text || it.word)}</span>`).join('')}
+        </div>
+      `;
+
+      btn.onclick = () => {
+        if (s.answered || !curItem || q._sortBusy) return;
+        const r = btn.getBoundingClientRect();
+        if (curItem.bucket === b.id) {
+          q._sortBusy = true;
+          this.sound.playPairMatch();
+          this.fx.confettiBurst(r.left + r.width / 2, r.top + r.height * 0.4, 24);
+          sortedMap[b.id].push(curItem);
+          q._sortIdx = idx + 1;
+          q._sortMsg = '';
+          const nextItem = queue[q._sortIdx];
+          if (q._hintShown && nextItem) {
+            q._hintBucketId = nextItem.bucket;
+          }
+          setTimeout(() => {
+            q._sortBusy = false;
+            if (q._sortIdx >= total) {
+              this.handleAnswer((q._sortWrongs || 0) <= 1, 'sorted_all');
+            } else {
+              this.render();
+              if (this.state.autoRead && nextItem && nextItem.tts) {
+                this.sound.speak(nextItem.tts);
+              }
+            }
+          }, 220);
+        } else {
+          q._sortWrongs = (q._sortWrongs || 0) + 1;
+          this.sound.playWrong();
+          btn.classList.remove('shake-no');
+          void btn.offsetWidth;
+          btn.classList.add('shake-no');
+          q._sortMsg = `「${curItem.text || curItem.word}」不屬於這個寶箱喔，試試看另一個寶箱！`;
+          if (this.state.autoRead) this.sound.speak('再想想看另一個寶箱喔！');
+          this.render();
+        }
+      };
+
+      grid.appendChild(btn);
+    });
+  }
+
+  renderLinkPairMode(arena, q, s) {
+    const leftNodes = q._linkLeft || [];
+    const rightNodes = q._linkRight || [];
+    const matched = q._linkMatched || [];
+    const total = leftNodes.length;
+    const beamColors = ['#ec4899', '#3b82f6', '#10b981', '#f59e0b'];
+
+    arena.innerHTML = `
+      <div class="link-pair-stage">
+        <div class="link-hero-header">
+          <div class="link-hero-rig">${getHeroRigByMode('link_pair')}</div>
+          <div class="sort-progress-pill" style="border-color:#ec4899;color:#9d174d;">
+            已連線：${s.answered ? total : matched.length} / ${total} 組
+          </div>
+        </div>
+        ${q._linkMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._linkMsg)}</div>` : ''}
+        <div class="link-board-wrap" id="link-board-wrap">
+          <div class="link-col link-col-left" id="link-col-left"></div>
+          <div class="link-gap-spacer"></div>
+          <div class="link-col link-col-right" id="link-col-right"></div>
+          <svg class="link-lines-svg" id="link-lines-svg" aria-hidden="true"></svg>
+        </div>
+      </div>
+    `;
+
+    const leftCol = document.getElementById('link-col-left');
+    const rightCol = document.getElementById('link-col-right');
+
+    const renderNodeBody = (node, side) => {
+      if (node.k2) {
+        if (node.k2.hanzi) {
+          return `<span class="arcade-k2-pure-hanzi" style="font-size:2.1rem;">${escapeHtml(node.k2.hanzi)}</span>`;
+        }
+        return `
+          <span class="k2-clue-illus" style="width:44px;height:44px;">${getK2WordIllustrationSvg(node.k2.word)}</span>
+          <span>${renderVerticalZhuyin(node.k2.zy, 'bubble')}</span>
+        `;
+      }
+      return `<span>${this.fmtText(node.text, q)}</span>`;
+    };
+
+    const tryMatch = () => {
+      if (q._selLeft === null || q._selRight === null) return;
+      const lNode = leftNodes[q._selLeft];
+      const rNode = rightNodes[q._selRight];
+      if (!lNode || !rNode) return;
+      if (lNode.id === rNode.id) {
+        lNode.matched = true;
+        rNode.matched = true;
+        matched.push({ leftIdx: q._selLeft, rightIdx: q._selRight, pairId: lNode.id, colorIdx: matched.length % beamColors.length });
+        q._selLeft = null;
+        q._selRight = null;
+        q._linkMsg = '';
+        this.sound.playPairMatch();
+        const board = document.getElementById('link-board-wrap');
+        if (board) {
+          const br = board.getBoundingClientRect();
+          this.fx.confettiBurst(br.left + br.width / 2, br.top + br.height / 2, 26);
+        }
+        if (q._hintShown) {
+          const nextUnm = leftNodes.find((n) => !n.matched);
+          q._hintPairId = nextUnm ? nextUnm.id : null;
+        }
+        if (matched.length >= total) {
+          this.render();
+          setTimeout(() => {
+            this.handleAnswer((q._linkWrongs || 0) <= 1, 'linked_all');
+          }, 320);
+        } else {
+          this.render();
+        }
+      } else {
+        q._linkWrongs = (q._linkWrongs || 0) + 1;
+        q._linkMismatchPair = { l: q._selLeft, r: q._selRight };
+        q._linkMsg = '這兩張不是同一組喔，再換一張連連看！';
+        this.sound.playWrong();
+        this.render();
+        setTimeout(() => {
+          q._linkMismatchPair = null;
+          q._selLeft = null;
+          q._selRight = null;
+          if (this.view === 'play' && this.session && this.session.questions[this.session.index] === q && !s.answered) {
+            this.render();
+          }
+        }, 420);
+      }
+    };
+
+    leftNodes.forEach((node, lIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `link-left-${lIdx}`;
+      btn.dataset.pairId = String(node.id);
+      const isMis = q._linkMismatchPair && q._linkMismatchPair.l === lIdx;
+      const isMatched = Boolean(s.answered || node.matched);
+      btn.className = `link-node-btn ${isMatched ? 'is-matched' : ''} ${q._selLeft === lIdx ? 'is-selected' : ''} ${isMis ? 'is-mismatch' : ''}`;
+      if (q._hintShown && !s.answered && !isMatched && q._hintPairId === node.id) {
+        btn.classList.add('hint-glow-target');
+      }
+      btn.innerHTML = `${renderNodeBody(node, 'left')}<span class="link-dot-anchor"></span>`;
+      btn.onclick = () => {
+        if (s.answered || node.matched || q._linkMismatchPair) return;
+        this.sound.playTap();
+        if (this.state.autoRead && node.tts) this.sound.speak(node.tts);
+        q._selLeft = q._selLeft === lIdx ? null : lIdx;
+        if (q._selLeft !== null && q._selRight !== null) {
+          tryMatch();
+        } else {
+          this.render();
+        }
+      };
+      leftCol.appendChild(btn);
+    });
+
+    rightNodes.forEach((node, rIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `link-right-${rIdx}`;
+      btn.dataset.pairId = String(node.id);
+      const isMis = q._linkMismatchPair && q._linkMismatchPair.r === rIdx;
+      const isMatched = Boolean(s.answered || node.matched);
+      btn.className = `link-node-btn ${isMatched ? 'is-matched' : ''} ${q._selRight === rIdx ? 'is-selected' : ''} ${isMis ? 'is-mismatch' : ''}`;
+      if (q._hintShown && !s.answered && !isMatched && q._hintPairId === node.id) {
+        btn.classList.add('hint-glow-target');
+      }
+      btn.innerHTML = `<span class="link-dot-anchor"></span>${renderNodeBody(node, 'right')}`;
+      btn.onclick = () => {
+        if (s.answered || node.matched || q._linkMismatchPair) return;
+        this.sound.playTap();
+        if (this.state.autoRead && node.tts) this.sound.speak(node.tts);
+        q._selRight = q._selRight === rIdx ? null : rIdx;
+        if (q._selLeft !== null && q._selRight !== null) {
+          tryMatch();
+        } else {
+          this.render();
+        }
+      };
+      rightCol.appendChild(btn);
+    });
+
+    // Draw smooth glowing rainbow SVG energy beams between matched pairs
+    requestAnimationFrame(() => {
+      const board = document.getElementById('link-board-wrap');
+      const svg = document.getElementById('link-lines-svg');
+      if (!board || !svg) return;
+      const br = board.getBoundingClientRect();
+      const linesToDraw = s.answered
+        ? leftNodes.map((ln, lIdx) => ({
+            leftIdx: lIdx,
+            rightIdx: rightNodes.findIndex((rn) => rn.id === ln.id),
+            colorIdx: lIdx % beamColors.length,
+          }))
+        : matched;
+      svg.innerHTML = linesToDraw.map((m) => {
+        const lEl = document.getElementById(`link-left-${m.leftIdx}`);
+        const rEl = document.getElementById(`link-right-${m.rightIdx}`);
+        if (!lEl || !rEl) return '';
+        const lr = lEl.getBoundingClientRect();
+        const rr = rEl.getBoundingClientRect();
+        const x1 = lr.right - br.left;
+        const y1 = lr.top + lr.height / 2 - br.top;
+        const x2 = rr.left - br.left;
+        const y2 = rr.top + rr.height / 2 - br.top;
+        const mx = (x1 + x2) / 2;
+        const col = beamColors[m.colorIdx % beamColors.length];
+        return `
+          <path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round" opacity="0.88"/>
+          <path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.85"/>
+        `;
+      }).join('');
+    });
+  }
+
+  renderCharMorphMode(arena, q, s) {
+    const steps = q.steps || [];
+    const curIdx = Math.min(steps.length - 1, q._morphStep || 0);
+    const step = steps[curIdx];
+    const doneList = q._morphDone || [];
+    const isK2Morph = Boolean(q.isK2Morph);
+    const showForged = Boolean(s.answered || q._morphJustForged);
+
+    const medalsHtml = steps.map((st, idx) => {
+      const done = s.answered || idx < doneList.length;
+      const isCur = !s.answered && idx === curIdx;
+      return `
+        <div class="morph-medal ${done ? 'is-done' : isCur ? 'is-current' : ''}">
+          <span style="font-size:0.72rem;opacity:0.8;">第 ${idx + 1} 變</span>
+          <span class="morph-medal-char">${done ? escapeHtml(st.result) : '？'}</span>
+        </div>
+      `;
+    }).join('');
+
+    const isZyBase = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(step.base || '');
+    const baseRendered = isZyBase ? renderVerticalZhuyin(step.base, 'bubble') : escapeHtml(step.base);
+    const ansRendered = showForged
+      ? (isZyBase ? renderVerticalZhuyin(step.answer, 'bubble') : escapeHtml(step.answer))
+      : '？';
+    const resultHtml = showForged
+      ? (step.resultZy ? renderCharWithZhuyin(step.result, step.resultZy, 'k2ruby') : escapeHtml(step.result))
+      : '？';
+
+    let formulaHtml = '';
+    if (step.basePos === 'bottom' || step.basePos === 'top') {
+      const topSlot = step.basePos === 'top'
+        ? `<div class="alchemy-slot">${baseRendered}</div>`
+        : `<div class="alchemy-slot ${showForged ? 'result-forged' : 'mystery'}">${ansRendered}</div>`;
+      const botSlot = step.basePos === 'top'
+        ? `<div class="alchemy-slot ${showForged ? 'result-forged' : 'mystery'}">${ansRendered}</div>`
+        : `<div class="alchemy-slot">${baseRendered}</div>`;
+      formulaHtml = `
+        <div class="alchemy-formula">
+          <div class="alchemy-stack">
+            ${topSlot}
+            <div class="alchemy-plus">＋</div>
+            ${botSlot}
+          </div>
+          <div class="alchemy-plus">＝</div>
+          <div class="alchemy-slot ${showForged ? 'result-forged' : 'mystery'}">${resultHtml}</div>
+        </div>
+      `;
+    } else {
+      const leftSlot = step.basePos === 'left'
+        ? `<div class="alchemy-slot">${baseRendered}</div>`
+        : `<div class="alchemy-slot ${showForged ? 'result-forged' : 'mystery'}">${ansRendered}</div>`;
+      const rightSlot = step.basePos === 'left'
+        ? `<div class="alchemy-slot ${showForged ? 'result-forged' : 'mystery'}">${ansRendered}</div>`
+        : `<div class="alchemy-slot">${baseRendered}</div>`;
+      formulaHtml = `
+        <div class="alchemy-formula">
+          ${leftSlot}
+          <div class="alchemy-plus">＋</div>
+          ${rightSlot}
+          <div class="alchemy-plus">＝</div>
+          <div class="alchemy-slot ${showForged ? 'result-forged' : 'mystery'}">${resultHtml}</div>
+        </div>
+      `;
+    }
+
+    arena.innerHTML = `
+      <div class="morph-cube-stage">
+        <div class="sort-top-strip">
+          <div class="morph-hero-rig">${getHeroRigByMode('char_morph')}</div>
+          <div class="morph-steps-strip">${medalsHtml}</div>
+        </div>
+        ${q._morphMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._morphMsg)}</div>` : ''}
+        <div class="morph-workbench" id="morph-workbench">
+          ${isK2Morph && step.clueWord ? `
+            <button type="button" class="k2-hero-clue-card compact" id="btn-morph-clue" title="點我聽發音">
+              <span class="k2-clue-illus">${getK2WordIllustrationSvg(step.clueWord)}</span>
+              <span class="k2-speak-tag">${iconSpeaker(true, 16)} <span>${escapeHtml(step.clue || '聽發音')}</span></span>
+            </button>
+          ` : `<div class="morph-clue-pill">${this.fmtText(step.clue, q)}</div>`}
+          ${formulaHtml}
+        </div>
+        <div class="morph-options-row" id="morph-options-row"></div>
+      </div>
+    `;
+
+    const clueBtn = document.getElementById('btn-morph-clue');
+    if (clueBtn) {
+      clueBtn.onclick = () => {
+        this.sound.playPop();
+        this.sound.speak(step.tts || step.result);
+      };
+    }
+
+    const optsRow = document.getElementById('morph-options-row');
+    const stepOpts = (q._morphOptions && q._morphOptions[curIdx]) || step.options || [];
+    stepOpts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'morph-crystal-btn';
+      btn.dataset.optIdx = idx;
+      if (q._hintShown && !s.answered && q._hintMorphAns === opt) {
+        btn.classList.add('hint-glow-target');
+      }
+      const isPureZy = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(opt);
+      btn.innerHTML = `
+        <span>${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : escapeHtml(opt)}</span>
+        ${isK2Morph ? `<span class="opt-speak-chip" title="聽注音">${iconSpeaker(true, 15)}</span>` : ''}
+      `;
+      const spk = btn.querySelector('.opt-speak-chip');
+      if (spk) {
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.sound.speak(opt);
+        };
+      }
+      btn.onclick = () => {
+        if (s.answered || q._morphBusy) return;
+        const wb = document.getElementById('morph-workbench');
+        const r = wb ? wb.getBoundingClientRect() : btn.getBoundingClientRect();
+        if (opt === step.answer) {
+          q._morphBusy = true;
+          q._morphJustForged = true;
+          q._morphMsg = '';
+          this.sound.playCauldronBubble();
+          this.sound.playPairMatch();
+          this.fx.shockwave(r.left + r.width / 2, r.top + r.height / 2, '#f59e0b', 110);
+          this.fx.confettiBurst(r.left + r.width / 2, r.top + r.height / 2, 32);
+          if (this.state.autoRead) {
+            this.sound.speak(step.tts || `變出${step.result}！`);
+          }
+          this.render();
+          setTimeout(() => {
+            q._morphBusy = false;
+            q._morphJustForged = false;
+            doneList.push(step);
+            if (curIdx + 1 >= steps.length) {
+              this.handleAnswer((q._morphWrongs || 0) <= 1, steps.map((x) => x.result).join('・'));
+            } else {
+              q._morphStep = curIdx + 1;
+              if (q._hintShown && steps[q._morphStep]) {
+                q._hintMorphAns = steps[q._morphStep].answer;
+              }
+              this.render();
+            }
+          }, 560);
+        } else {
+          q._morphWrongs = (q._morphWrongs || 0) + 1;
+          this.sound.playWrong();
+          btn.classList.remove('shake-no');
+          void btn.offsetWidth;
+          btn.classList.add('shake-no');
+          q._morphMsg = '差一點點！看清楚語詞意思再選另一個變身零件喔！';
+          if (this.state.autoRead) this.sound.speak('再想想看另一個喔！');
+          this.render();
+        }
+      };
+      optsRow.appendChild(btn);
+    });
+  }
+
   renderVictory(deck) {
     const s = this.session;
     const canGacha = this.state.coins >= 50;
     const accuracy = Math.round((s.correctCount / Math.max(1, s.questions.length)) * 100);
+    const lessonObj = s.lessonId ? this.findAnyLesson(s.lessonId) : null;
+    const bankSize = lessonObj ? lessonObj.questions.length : 0;
+    const seenCount = lessonObj
+      ? Math.min(bankSize, ((this.state.seenQuestionIds && this.state.seenQuestionIds[lessonObj.id]) || []).length)
+      : 0;
+    const explorePct = bankSize > 0 ? Math.round((seenCount / bankSize) * 100) : 0;
+    const remainingNew = Math.max(0, bankSize - seenCount);
+    const newlyBadges = s.newlyUnlockedBadges || [];
 
     deck.innerHTML = `
       <div class="game-cabinet-shell victory-cabinet">
         <div class="victory-center">
-          <span class="victory-ribbon-pill">闖關挑戰完成</span>
+          <span class="victory-ribbon-pill">${s.isChallengeMode ? '學霸挑戰完成・1.5 倍金幣' : '闖關挑戰完成'}</span>
           <h2 class="victory-lesson-title">${renderVerticalZhuyin(stripDisplayEmojis(s.title), 'inline')}</h2>
           <div class="victory-stars-showcase">${renderStarsSvg(s.finalStars, 52)}</div>
 
@@ -3266,10 +4422,36 @@ class ChineseAdventureApp {
               <strong class="vic-stat-val">${s.maxCombo} 連擊</strong>
             </div>
             <div class="vic-stat-box">
-              <span class="vic-stat-label">獲得獎勵</span>
+              <span class="vic-stat-label">獲得獎勵${s.soloBonus ? (s.hintsUsed === 0 ? `（全靠自己 +${s.soloBonus}）` : `（剩餘錦囊 +${s.soloBonus}）`) : ''}</span>
               <strong class="vic-stat-val">${iconGoldCoin(20)} +${s.earnedCoins} ・ ${iconStarGem(20)} +${s.earnedGems}</strong>
             </div>
           </div>
+
+          ${lessonObj ? `
+            <div class="victory-explore-box">
+              <div class="victory-explore-head">
+                <span>${iconDiceRandom(17)} 本單元隨機題庫探索度</span>
+                <span>${seenCount} / ${bankSize} 題（${explorePct}%）</span>
+              </div>
+              <div class="victory-explore-track">
+                <div class="victory-explore-fill" style="width:${explorePct}%"></div>
+              </div>
+              <div style="font-size:0.82rem;font-weight:800;color:#4338ca;margin-top:6px;">
+                ${remainingNew > 0
+                  ? `還有 ${remainingNew} 題隱藏驚喜題目等你探索！再玩一次會自動抽出全新順序與新題型喔！`
+                  : '太厲害了！本單元大題庫 100% 全數探索完畢，再玩一次仍會隨機變換題序！'}
+              </div>
+            </div>
+          ` : ''}
+
+          ${newlyBadges.length > 0 ? `
+            <div class="victory-badges-unlocked">
+              <div class="victory-badges-title">${iconTrophyBadge(22)} <span>解鎖全新榮譽勳章！</span></div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+                ${newlyBadges.map((b) => `<span class="sort-caught-chip" style="color:#92400e;border-color:#f59e0b;">${escapeHtml(b.name)}（+${b.reward} 金幣）</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           ${s.unlockedSpecialDragon ? `
             <div class="victory-dragon-unlock">
@@ -3278,9 +4460,18 @@ class ChineseAdventureApp {
           ` : ''}
 
           <div class="victory-actions-row">
+            ${lessonObj ? `
+              <button type="button" id="btn-vic-replay" class="toy-btn coral victory-cta-btn">
+                ${iconDiceRandom(20)} <span>再闖一次（抽全新隨機題）</span>
+              </button>
+            ` : s.isBoss ? `
+              <button type="button" id="btn-vic-replay-boss" class="toy-btn coral victory-cta-btn">
+                ${iconDiceRandom(20)} <span>再戰魔王（換全新題組）</span>
+              </button>
+            ` : ''}
             ${canGacha ? `
               <button type="button" id="btn-vic-gacha" class="toy-btn sun victory-cta-btn">
-                ${iconGachaGlobe(22)} <span>前往神獸扭蛋殿堂（持有 ${this.state.coins} 金幣）</span>
+                ${iconGachaGlobe(22)} <span>神獸扭蛋（持有 ${this.state.coins} 金幣）</span>
               </button>
             ` : ''}
             <button type="button" id="btn-vic-hub" class="toy-btn primary victory-cta-btn">
@@ -3290,6 +4481,10 @@ class ChineseAdventureApp {
         </div>
       </div>
     `;
+    const repBtn = document.getElementById('btn-vic-replay');
+    if (repBtn && lessonObj) repBtn.onclick = () => this.startLesson(lessonObj.id);
+    const repBossBtn = document.getElementById('btn-vic-replay-boss');
+    if (repBossBtn) repBossBtn.onclick = () => this.startBossBattle();
     const gBtn = document.getElementById('btn-vic-gacha');
     if (gBtn) gBtn.onclick = () => this.openGacha();
     document.getElementById('btn-vic-hub').onclick = () => this.goHub();
@@ -3364,24 +4559,34 @@ class ChineseAdventureApp {
     const totalAns = this.state.totalAnswered || 0;
     const totalCor = this.state.totalCorrect || 0;
     const overallAcc = totalAns > 0 ? Math.round((totalCor / totalAns) * 100) : 100;
+    const unlockedAch = new Set(this.state.achievements || []);
 
     const skillDimensions = [
-      '聽音辨字・注音啟蒙',
-      '拼音合成・聲調練習',
-      '部首結構・造字邏輯',
-      '錯別字偵測・視覺校對',
-      '語法結構・句型重組',
-      '課文素養・閱讀理解',
+      { key: '注音聲調・聽音辨讀', legacy: ['聽音辨字・注音啟蒙', '拼音合成・聲調練習', '字音聲調・精準辨讀'] },
+      { key: '部首結構・造字邏輯', legacy: [] },
+      { key: '錯別字偵測・形近辨析', legacy: ['錯別字偵測・視覺校對'] },
+      { key: '語法結構・句型填空', legacy: ['語法結構・句型重組'] },
+      { key: '詞彙配對・分類記憶', legacy: ['詞彙配對・工作記憶', '圖文連結・生活識字'] },
+      { key: '課文素養・閱讀理解', legacy: ['課文統整・是非判斷'] },
     ];
 
-    const skillRowsHtml = skillDimensions.map((dim) => {
-      const st = (this.state.skillStats && this.state.skillStats[dim]) || { right: 0, total: 0 };
+    const skillRowsHtml = skillDimensions.map(({ key, legacy }) => {
+      const statsMap = this.state.skillStats || {};
+      const allKeys = [key, ...legacy];
+      const st = allKeys.reduce((acc, k) => {
+        const cur = statsMap[k];
+        if (cur) {
+          acc.right += cur.right || 0;
+          acc.total += cur.total || 0;
+        }
+        return acc;
+      }, { right: 0, total: 0 });
       const pct = st.total > 0 ? Math.round((st.right / st.total) * 100) : 0;
       const statusLabel = st.total === 0 ? '尚未施測' : `${st.right} / ${st.total} 題正確（${pct}%）`;
       return `
         <div class="report-skill-row">
           <div class="report-skill-head">
-            <strong>${escapeHtml(dim)}</strong>
+            <strong>${escapeHtml(key)}</strong>
             <span>${escapeHtml(statusLabel)}</span>
           </div>
           <div class="report-skill-bar">
@@ -3391,11 +4596,23 @@ class ChineseAdventureApp {
       `;
     }).join('');
 
+    const achHtml = ACHIEVEMENTS.map((a) => {
+      const ok = unlockedAch.has(a.id);
+      return `
+        <div class="ach-card ${ok ? 'is-unlocked' : ''}">
+          <div class="ach-card-name">
+            ${iconTrophyBadge(17)} <span>${escapeHtml(a.name)}</span>
+          </div>
+          <div class="ach-card-desc">${escapeHtml(a.desc)}（${ok ? '已解鎖' : `+${a.reward} 金幣`}）</div>
+        </div>
+      `;
+    }).join('');
+
     deck.innerHTML = `
       <div class="subview-header">
         <div>
-          <span class="pedagogy-tag">家長專區・學習成效分析與弱點追蹤</span>
-          <h2 class="subview-title">國語文核心素養診斷報告</h2>
+          <span class="pedagogy-tag">家長專區・學習成效分析與冒險榮譽殿堂</span>
+          <h2 class="subview-title">國語文核心素養診斷與勳章牆</h2>
         </div>
         <button id="btn-report-back" class="toy-btn primary">${iconBackArrow(16)} <span>返回冒險地圖</span></button>
       </div>
@@ -3440,6 +4657,11 @@ class ChineseAdventureApp {
               <button type="button" id="btn-report-fix-now" class="toy-btn mint" style="margin-top:10px;">立即啟動弱點錯題修練</button>
             `}
         </div>
+      </div>
+
+      <div class="report-panel" style="margin-top:14px;">
+        <h3 class="report-panel-title">冒險榮譽勳章牆（已解鎖 ${unlockedAch.size} / ${ACHIEVEMENTS.length}）</h3>
+        <div class="achievements-grid">${achHtml}</div>
       </div>
 
       <div class="moe-credit-note">

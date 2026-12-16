@@ -33,6 +33,17 @@ class FXEngine {
     if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  clear() {
+    this.particles = [];
+    this.rings = [];
+    this.texts = [];
+    this.darts = [];
+    this.beams = [];
+    this.fishingCasts = [];
+    this.mallets = [];
+    if (this.ctx) this.ctx.clearRect(0, 0, this.w || window.innerWidth, this.h || window.innerHeight);
+  }
+
   confettiBurst(x, y, count = 42) {
     if (!this.ctx) return;
     const colors = ['#fde047', '#fb7185', '#38bdf8', '#4ade80', '#c084fc', '#fb923c', '#ffffff'];

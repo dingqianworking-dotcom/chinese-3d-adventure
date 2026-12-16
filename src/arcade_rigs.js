@@ -98,6 +98,38 @@ const HERO_STAGE_META = {
     accent: '#ca8a04',
     bgGrad: 'linear-gradient(155deg, #fefce8 0%, #fef08a 48%, #e0f2fe 100%)',
   },
+  fill_blank: {
+    badge: '星光魔杖填空',
+    shortName: '魔杖填空',
+    readyTitle: '揮動星光魔杖填詞！',
+    readyAction: '點選發光字塊・飛入句子空格',
+    accent: '#4f46e5',
+    bgGrad: 'linear-gradient(155deg, #eef2ff 0%, #e0e7ff 48%, #fef3c7 100%)',
+  },
+  sort_bucket: {
+    badge: '雙寶箱分類王',
+    shortName: '分類寶箱',
+    readyTitle: '魔法雙寶箱開蓋囉！',
+    readyAction: '看準字卡・分類投入正確寶箱',
+    accent: '#0891b2',
+    bgGrad: 'linear-gradient(155deg, #ecfeff 0%, #cffafe 48%, #dcfce7 100%)',
+  },
+  link_pair: {
+    badge: '星辰魔法連線',
+    shortName: '星光連線',
+    readyTitle: '點亮星辰魔法連線！',
+    readyAction: '點選左右配對・連出彩虹星光',
+    accent: '#db2777',
+    bgGrad: 'linear-gradient(155deg, #fdf2f8 0%, #fce7f3 48%, #ede9fe 100%)',
+  },
+  char_morph: {
+    badge: '國字變身魔方',
+    shortName: '變身魔方',
+    readyTitle: '啟動國字變身魔方！',
+    readyAction: '連組三個新字・見證黃金變身',
+    accent: '#ea580c',
+    bgGrad: 'linear-gradient(155deg, #fff7ed 0%, #ffedd5 48%, #fef08a 100%)',
+  },
 };
 
 function getBowHeroSvg() {
@@ -747,6 +779,127 @@ function getJeweledKeySvg(idx = 0) {
   </svg>`;
 }
 
+function getWandHeroSvg() {
+  return `
+  <svg class="hero-svg wand-hero-svg" viewBox="0 0 240 140" aria-hidden="true">
+    <defs>
+      <linearGradient id="wandShaft" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#818cf8"/>
+        <stop offset="50%" stop-color="#4f46e5"/>
+        <stop offset="100%" stop-color="#312e81"/>
+      </linearGradient>
+      <linearGradient id="wandStar" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fef9c3"/>
+        <stop offset="50%" stop-color="#facc15"/>
+        <stop offset="100%" stop-color="#d97706"/>
+      </linearGradient>
+      <filter id="wandGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#4338ca" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+    <g filter="url(#wandGlow)">
+      <ellipse cx="120" cy="116" rx="76" ry="12" fill="#e0e7ff" opacity="0.75"/>
+      <path d="M52 106 L152 46" stroke="url(#wandShaft)" stroke-width="14" stroke-linecap="round"/>
+      <path d="M56 103 L148 48" stroke="#c7d2fe" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="80" cy="89" r="5" fill="#fde047"/>
+      <circle cx="108" cy="72" r="4.5" fill="#38bdf8"/>
+      <path id="wand-tip-anchor" d="M164 14 L173 36 L197 38 L178 53 L184 76 L164 63 L144 76 L150 53 L131 38 L155 36 Z" fill="url(#wandStar)" stroke="#92400e" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="164" cy="48" r="8" fill="#ffffff" opacity="0.65"/>
+      <circle cx="116" cy="30" r="6" fill="#38bdf8" opacity="0.85"/>
+      <circle cx="206" cy="24" r="5" fill="#f472b6" opacity="0.85"/>
+      <circle cx="196" cy="88" r="4.5" fill="#facc15" opacity="0.9"/>
+    </g>
+  </svg>`;
+}
+
+function getSorterHeroSvg() {
+  return `
+  <svg class="hero-svg sorter-hero-svg" viewBox="0 0 260 140" aria-hidden="true">
+    <defs>
+      <linearGradient id="sortBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#0369a1"/>
+      </linearGradient>
+      <linearGradient id="sortMint" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#34d399"/>
+        <stop offset="100%" stop-color="#047857"/>
+      </linearGradient>
+      <filter id="sortSh" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+    <g filter="url(#sortSh)">
+      <path d="M52 54 Q130 14 208 54" fill="none" stroke="#facc15" stroke-width="6" stroke-dasharray="10 7" stroke-linecap="round"/>
+      <rect x="26" y="54" width="76" height="58" rx="14" fill="url(#sortBlue)" stroke="#075985" stroke-width="3"/>
+      <path d="M22 58 Q64 34 106 58 Z" fill="#7dd3fc" stroke="#075985" stroke-width="2.5"/>
+      <rect x="56" y="64" width="16" height="18" rx="4" fill="#fef08a" stroke="#92400e" stroke-width="2"/>
+      <rect x="158" y="54" width="76" height="58" rx="14" fill="url(#sortMint)" stroke="#065f46" stroke-width="3"/>
+      <path d="M154 58 Q196 34 238 58 Z" fill="#6ee7b7" stroke="#065f46" stroke-width="2.5"/>
+      <rect x="188" y="64" width="16" height="18" rx="4" fill="#fef08a" stroke="#92400e" stroke-width="2"/>
+      <circle cx="130" cy="36" r="19" fill="#fef08a" stroke="#b45309" stroke-width="3"/>
+      <path d="M121 36 L130 27 L139 36 M121 43 L139 43" fill="none" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+}
+
+function getLinkHeroSvg() {
+  return `
+  <svg class="hero-svg link-hero-svg" viewBox="0 0 260 135" aria-hidden="true">
+    <defs>
+      <linearGradient id="linkBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#f472b6"/>
+        <stop offset="50%" stop-color="#facc15"/>
+        <stop offset="100%" stop-color="#38bdf8"/>
+      </linearGradient>
+      <filter id="linkSh" x="-15%" y="-15%" width="130%" height="130%">
+        <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#9d174d" flood-opacity="0.28"/>
+      </filter>
+    </defs>
+    <g filter="url(#linkSh)">
+      <path d="M74 68 C108 32, 152 104, 186 68" fill="none" stroke="url(#linkBeam)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M74 68 C108 32, 152 104, 186 68" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/>
+      <polygon points="56,28 84,54 72,102 40,102 28,54" fill="#fb7185" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="56,34 74,54 56,88 38,54" fill="#fecdd3" opacity="0.55"/>
+      <polygon points="204,28 232,54 220,102 188,102 176,54" fill="#38bdf8" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="204,34 222,54 204,88 186,54" fill="#bae6fd" opacity="0.55"/>
+      <path d="M130 44 L135 58 L150 60 L139 70 L142 84 L130 76 L118 84 L121 70 L110 60 L125 58 Z" fill="#fde047" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+}
+
+function getMorphHeroSvg() {
+  return `
+  <svg class="hero-svg morph-hero-svg" viewBox="0 0 240 142" aria-hidden="true">
+    <defs>
+      <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="100%" stop-color="#f59e0b"/>
+      </linearGradient>
+      <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fb923c"/>
+        <stop offset="100%" stop-color="#ea580c"/>
+      </linearGradient>
+      <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e"/>
+        <stop offset="100%" stop-color="#be123c"/>
+      </linearGradient>
+      <filter id="cubeGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#c2410c" flood-opacity="0.35"/>
+      </filter>
+    </defs>
+    <g filter="url(#cubeGlow)">
+      <ellipse cx="120" cy="76" rx="84" ry="26" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="12 8" transform="rotate(-12 120 76)"/>
+      <polygon points="120,22 174,48 120,74 66,48" fill="url(#cubeTop)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="66,48 120,74 120,124 66,98" fill="url(#cubeLeft)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="174,48 120,74 120,124 174,98" fill="url(#cubeRight)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="120" cy="48" r="10" fill="#ffffff" opacity="0.6"/>
+      <circle cx="44" cy="46" r="7" fill="#38bdf8"/>
+      <circle cx="198" cy="42" r="8" fill="#a855f7"/>
+      <circle cx="192" cy="108" r="6" fill="#4ade80"/>
+    </g>
+  </svg>`;
+}
+
 function getHeroRigByMode(mode, stateHint = '') {
   switch (mode) {
     case 'dart': return getBowHeroSvg();
@@ -761,6 +914,10 @@ function getHeroRigByMode(mode, stateHint = '') {
     case 'train': return getTrainHeroSvg();
     case 'memory': return getMemoryHeroSvg();
     case 'judge': return getJudgeHeroSvg();
+    case 'fill_blank': return getWandHeroSvg();
+    case 'sort_bucket': return getSorterHeroSvg();
+    case 'link_pair': return getLinkHeroSvg();
+    case 'char_morph': return getMorphHeroSvg();
     default: return getClawHeroSvg();
   }
 }
@@ -780,6 +937,10 @@ module.exports = {
   getTrainHeroSvg,
   getMemoryHeroSvg,
   getJudgeHeroSvg,
+  getWandHeroSvg,
+  getSorterHeroSvg,
+  getLinkHeroSvg,
+  getMorphHeroSvg,
   getSwimmingFishSvg,
   getGachaCapsuleSvg,
   getJeweledKeySvg,

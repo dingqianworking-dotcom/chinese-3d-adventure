@@ -774,4 +774,13 @@ const PET_CATALOG = [
   { id: 'dragon', name: '星光狀元龍', icon: '🐉', rarity: '神話 ★★★★★', color: '#ef4444', desc: '傳說中擊敗期末大魔王才會降臨的滿分神聖金龍！' },
 ];
 
+const { G2_LESSON_EXTRAS, G2_BOSS_PLUS } = require('./curriculum_plus_g2');
+GRADE2_LESSONS.forEach((l) => {
+  const extras = G2_LESSON_EXTRAS[l.id];
+  if (Array.isArray(extras) && extras.length) {
+    l.questions.push(...extras);
+  }
+});
+GRADE2_BOSS_EXTRAS.push(...G2_BOSS_PLUS);
+
 module.exports = { GRADE2_LESSONS, GRADE2_BOSS_EXTRAS, PET_CATALOG };

@@ -635,38 +635,95 @@ function stripDisplayEmojis(str) {
     .replace(/\s{2,}/g, ' ');
 }
 
-// Pedagogical skill classification for Parent Value visibility
+function iconDiceRandom(size = 20) {
+  const u = ++_svgUid;
+  return `
+    <svg class="ui-3d-icon dice-3d-svg" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id="diceG_${u}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#e0e7ff"/>
+          <stop offset="100%" stop-color="#a5b4fc"/>
+        </linearGradient>
+      </defs>
+      <rect x="5" y="5" width="30" height="30" rx="8" fill="url(#diceG_${u})" stroke="#4338ca" stroke-width="2.4"/>
+      <circle cx="13" cy="13" r="2.7" fill="#4f46e5"/>
+      <circle cx="27" cy="13" r="2.7" fill="#4f46e5"/>
+      <circle cx="20" cy="20" r="3" fill="#e11d48"/>
+      <circle cx="13" cy="27" r="2.7" fill="#4f46e5"/>
+      <circle cx="27" cy="27" r="2.7" fill="#4f46e5"/>
+    </svg>
+  `;
+}
+
+function iconTrophyBadge(size = 22) {
+  const u = ++_svgUid;
+  return `
+    <svg class="ui-3d-icon trophy-3d-svg" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id="trpG_${u}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="50%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#b45309"/>
+        </linearGradient>
+      </defs>
+      <path d="M11 8 H29 V18 C29 24 25 27 20 27 C15 27 11 24 11 18 Z" fill="url(#trpG_${u})" stroke="#78350f" stroke-width="2"/>
+      <path d="M11 11 H6 C6 18 9 20 12 20" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M29 11 H34 C34 18 31 20 28 20" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="17.5" y="27" width="5" height="5" fill="#b45309"/>
+      <rect x="12" y="31.5" width="16" height="4.5" rx="2" fill="#facc15" stroke="#78350f" stroke-width="1.8"/>
+      <path d="M20 12 L21.6 15.5 L25.4 16 L22.6 18.5 L23.3 22 L20 20.2 L16.7 22 L17.4 18.5 L14.6 16 L18.4 15.5 Z" fill="#fef9c3"/>
+    </svg>
+  `;
+}
+
+function iconHintBulb(size = 20) {
+  const u = ++_svgUid;
+  return `
+    <svg class="ui-3d-icon hint-3d-svg" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <radialGradient id="bulbG_${u}" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="55%" stop-color="#facc15"/>
+          <stop offset="100%" stop-color="#ea580c"/>
+        </radialGradient>
+      </defs>
+      <path d="M20 5 C12.5 5 8 10.5 8 17 C8 21.5 11 24.8 13.5 27.5 H26.5 C29 24.8 32 21.5 32 17 C32 10.5 27.5 5 20 5 Z" fill="url(#bulbG_${u})" stroke="#9a3412" stroke-width="2.1"/>
+      <rect x="14.5" y="28" width="11" height="4" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.6"/>
+      <rect x="16" y="32.5" width="8" height="3" rx="1.5" fill="#64748b"/>
+      <ellipse cx="15" cy="13" rx="3.2" ry="5" fill="#ffffff" opacity="0.6" transform="rotate(-22 15 13)"/>
+    </svg>
+  `;
+}
+
+function iconLightningChallenge(size = 20) {
+  return `
+    <svg class="ui-3d-icon bolt-3d-svg" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">
+      <polygon points="23,4 9,22 19,22 16,36 31,17 21,17" fill="#fde047" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg>
+  `;
+}
+
+// Pedagogical skill classification for Parent Value visibility (6 unified dimensions)
 function getQuestionSkillMeta(q) {
   const t = (q && q.type) || '';
   const m = (q && q._arcadeMode) || '';
-  if (t.startsWith('k2_sound') || t === 'k2_dart' || t === 'k2_bubble') {
-    return { tag: '聽音辨字・注音啟蒙', parentNote: '訓練標準教育部注音符號聽覺辨識與聲韻敏感度' };
+  if (t.startsWith('k2_sound') || t === 'k2_dart' || t === 'k2_bubble' || t === 'k2_spell' || t === 'k2_claw' || t === 'bubble') {
+    return { tag: '注音聲調・聽音辨讀', parentNote: '強化標準教育部注音聽辨、平翹舌、聲調與一字多音考點' };
   }
-  if (t === 'k2_spell' || t === 'k2_claw') {
-    return { tag: '拼音合成・聲調練習', parentNote: '建立聲母、韻母與四聲結合拼讀邏輯' };
-  }
-  if (t.startsWith('k2_')) {
-    return { tag: '圖文連結・生活識字', parentNote: '將注音發音連結核心生活國字，奠定一年級閱讀基礎' };
-  }
-  if (t === 'bubble') {
-    return { tag: '字音聲調・精準辨讀', parentNote: '強化平翹舌、前後鼻音與一字多音考點辨析' };
-  }
-  if (t === 'alchemy') {
-    return { tag: '部首結構・造字邏輯', parentNote: '拆解部件與部首意義，從根本減少寫錯別字' };
+  if (t === 'alchemy' || t === 'char_morph') {
+    return { tag: '部首結構・造字邏輯', parentNote: '拆解部件與部首意義，舉一反三認識形聲字家族與拼音組合' };
   }
   if (t === 'typo' || m === 'typo_laser') {
-    return { tag: '錯別字偵測・視覺校對', parentNote: '訓練月考改錯題最關鍵的形近字與同音字辨識力' };
+    return { tag: '錯別字偵測・形近辨析', parentNote: '訓練月考改錯題最關鍵的形近字與同音字視覺校對力' };
   }
-  if (t === 'train') {
-    return { tag: '語法結構・句型重組', parentNote: '培養完整語句邏輯、連接詞運用與寫作造句基礎' };
+  if (t === 'train' || t === 'fill_blank') {
+    return { tag: '語法結構・句型填空', parentNote: '培養完整語句邏輯、形近字語境填空與寫作造句基礎' };
   }
-  if (t === 'memory') {
-    return { tag: '詞彙配對・工作記憶', parentNote: '同步訓練國語詞義連結與專注力短期記憶' };
+  if (t === 'memory' || t === 'k2_match' || t === 'link_pair' || t === 'sort_bucket' || t.startsWith('k2_')) {
+    return { tag: '詞彙配對・分類記憶', parentNote: '透過分類、連線與圖文配對強化國語詞義連結與工作記憶' };
   }
-  if (t === 'judge') {
-    return { tag: '課文統整・是非判斷', parentNote: '檢核課文主旨理解與月考高頻觀念釐清' };
-  }
-  return { tag: '課文素養・閱讀理解', parentNote: '培養文意推論、情境應用與閱讀素養解題力' };
+  return { tag: '課文素養・閱讀理解', parentNote: '培養課文統整、文意推論、是非判斷與閱讀素養解題力' };
 }
 
 module.exports = {
@@ -686,6 +743,10 @@ module.exports = {
   iconBossCrest,
   iconCompassQuest,
   iconMistakeShield,
+  iconDiceRandom,
+  iconTrophyBadge,
+  iconHintBulb,
+  iconLightningChallenge,
   getDinoTreatSvg,
   getMagicPotionSvg,
   getSpaceCrystalSvg,
