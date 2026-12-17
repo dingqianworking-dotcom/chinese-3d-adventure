@@ -717,13 +717,13 @@ function getQuestionSkillMeta(q) {
   if (t === 'typo' || m === 'typo_laser') {
     return { tag: '錯別字偵測・形近辨析', parentNote: '訓練月考改錯題最關鍵的形近字與同音字視覺校對力' };
   }
-  if (t === 'train' || t === 'fill_blank') {
+  if (t === 'train' || t === 'fill_blank' || t === 'word_bridge') {
     return { tag: '語法結構・句型填空', parentNote: '培養完整語句邏輯、形近字語境填空與寫作造句基礎' };
   }
-  if (t === 'memory' || t === 'k2_match' || t === 'link_pair' || t === 'sort_bucket' || t.startsWith('k2_')) {
-    return { tag: '詞彙配對・分類記憶', parentNote: '透過分類、連線與圖文配對強化國語詞義連結與工作記憶' };
+  if (t === 'memory' || t === 'k2_match' || t === 'link_pair' || t === 'sort_bucket' || t === 'magic_mirror' || t.startsWith('k2_')) {
+    return { tag: '詞彙配對・分類記憶', parentNote: '透過分類、連線、魔鏡探索與圖文配對強化國語詞義連結與工作記憶' };
   }
-  return { tag: '課文素養・閱讀理解', parentNote: '培養課文統整、文意推論、是非判斷與閱讀素養解題力' };
+  return { tag: '課文素養・閱讀理解', parentNote: '培養課文統整、故事劇場對話推論、是非判斷與閱讀素養解題力' };
 }
 
 module.exports = {

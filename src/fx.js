@@ -13,6 +13,9 @@ class FXEngine {
     this.beams = [];
     this.fishingCasts = [];
     this.mallets = [];
+    this.coins = [];
+    this.fireworks = [];
+    this.flashes = [];
     this.lastTime = performance.now();
     this.running = false;
     if (this.canvas && this.ctx) {
@@ -41,6 +44,9 @@ class FXEngine {
     this.beams = [];
     this.fishingCasts = [];
     this.mallets = [];
+    this.coins = [];
+    this.fireworks = [];
+    this.flashes = [];
     if (this.ctx) this.ctx.clearRect(0, 0, this.w || window.innerWidth, this.h || window.innerHeight);
   }
 
@@ -107,7 +113,9 @@ class FXEngine {
 
   floatText(x, y, text, color = '#fbbf24') {
     if (!this.ctx) return;
-    this.texts.push({ x, y, vy: -95, text, color, life: 1.05, maxLife: 1.05 });
+    const pad = Math.min(220, Math.max(120, String(text || '').length * 13));
+    const safeX = Math.max(pad, Math.min((this.w || window.innerWidth) - pad, x));
+    this.texts.push({ x: safeX, y, vy: -95, text, color, life: 1.05, maxLife: 1.05 });
   }
 
   _withSafety(arr, item, timeoutMs, finish) {
@@ -243,6 +251,131 @@ class FXEngine {
       ],
       { duration: 240, easing: 'ease-out' }
     );
+  }
+
+  screenFlash(color = 'rgba(253, 224, 71, 0.30)', maxLife = 0.28) {
+    if (!this.ctx) return;
+    this.flashes.push({ color, life: maxLife, maxLife });
+  }
+
+  // Spinning 3D Gold Coins arching into HUD Coin Counter!
+  coinFountain(fromX, fromY, toX, toY, count = 6) {
+    if (!this.ctx) return;
+    for (let i = 0; i < count; i++) {
+      this.coins.push({
+        fromX: fromX + (Math.random() - 0.5) * 44,
+        fromY: fromY + (Math.random() - 0.5) * 26,
+        toX,
+        toY,
+        arc: 75 + Math.random() * 65,
+        delay: i * 0.055,
+        t: 0,
+        dur: 0.52 + Math.random() * 0.14,
+        spin: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  // Celebratory Sky Firework Rocket -> Dual-Ring Glitter Explosion!
+  launchFirework(targetX, targetY, palette = ['#fde047', '#fb7185', '#38bdf8', '#c084fc', '#4ade80']) {
+    if (!this.ctx) return;
+    const startX = targetX + (Math.random() - 0.5) * 90;
+    const startY = Math.min(this.h || window.innerHeight, targetY + 260);
+    this.fireworks.push({
+      fromX: startX,
+      fromY: startY,
+      toX: targetX,
+      toY: targetY,
+      t: 0,
+      dur: 0.34,
+      palette,
+    });
+  }
+
+  magicDustBurst(x, y, count = 16) {
+    if (!this.ctx) return;
+    const colors = ['#67e8f9', '#f0abfc', '#fde047', '#ffffff', '#a5b4fc'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 145;
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 24,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        gravity: -18,
+        size: 6 + Math.random() * 7,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 8,
+        life: 0.55 + Math.random() * 0.4,
+        maxLife: 0.95,
+        color: colors[i % colors.length],
+        star: true,
+      });
+    }
+  }
+
+  heartBurst(x, y, count = 12) {
+    if (!this.ctx) return;
+    const colors = ['#fb7185', '#f472b6', '#fda4af', '#fde047', '#e879f9'];
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+      const spd = 90 + Math.random() * 150;
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 36,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 35,
+        gravity: -40,
+        size: 11 + Math.random() * 7,
+        rot: (Math.random() - 0.5) * 0.4,
+        vrot: (Math.random() - 0.5) * 2,
+        life: 0.95 + Math.random() * 0.4,
+        maxLife: 1.35,
+        color: colors[i % colors.length],
+        heart: true,
+      });
+    }
+  }
+
+  comboSupernova(combo, x, y) {
+    if (!this.ctx || combo < 2) return;
+    if (combo >= 7) {
+      this.screenFlash('rgba(250, 204, 21, 0.34)', 0.34);
+      this.multiRipple(x, y, ['#facc15', '#fb7185', '#38bdf8', '#c084fc']);
+      this.launchFirework(this.w * 0.24, this.h * 0.24);
+      this.launchFirework(this.w * 0.76, this.h * 0.24);
+      this.launchFirework(this.w * 0.50, this.h * 0.18);
+      this.confettiBurst(x, y, 56);
+    } else if (combo >= 5) {
+      this.screenFlash('rgba(192, 132, 252, 0.28)', 0.28);
+      this.multiRipple(x, y, ['#c084fc', '#38bdf8', '#fde047']);
+      this.launchFirework(this.w * 0.30, this.h * 0.26);
+      this.launchFirework(this.w * 0.70, this.h * 0.26);
+      this.confettiBurst(x, y, 42);
+    } else if (combo >= 3) {
+      this.screenFlash('rgba(56, 189, 248, 0.22)', 0.24);
+      this.multiRipple(x, y, ['#38bdf8', '#fde047', '#4ade80']);
+      this.confettiBurst(x, y, 30);
+    } else {
+      this.magicDustBurst(x, y, 16);
+    }
+  }
+
+  drawHeart(ctx, x, y, s, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.32);
+    ctx.bezierCurveTo(-s * 0.6, -s * 0.12, -s * 0.55, -s * 0.65, 0, -s * 0.22);
+    ctx.bezierCurveTo(s * 0.55, -s * 0.65, s * 0.6, -s * 0.12, 0, s * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.stroke();
+    ctx.restore();
   }
 
   drawStar(ctx, x, y, r, rot) {
@@ -705,7 +838,100 @@ class FXEngine {
       ctx.restore();
     }
 
-    // Confetti, 3D Glossy Orbs & Star Flares
+    // Radial Screen Flash Overlays
+    for (let i = this.flashes.length - 1; i >= 0; i--) {
+      const f = this.flashes[i];
+      f.life -= dt;
+      if (f.life <= 0) { this.flashes.splice(i, 1); continue; }
+      const alpha = f.life / f.maxLife;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const grad = ctx.createRadialGradient(this.w * 0.5, this.h * 0.45, 40, this.w * 0.5, this.h * 0.45, Math.max(this.w, this.h) * 0.72);
+      grad.addColorStop(0, f.color);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, this.w, this.h);
+      ctx.restore();
+    }
+
+    // Celebratory Firework Rockets
+    for (let i = this.fireworks.length - 1; i >= 0; i--) {
+      const fw = this.fireworks[i];
+      fw.t += dt / fw.dur;
+      const p = Math.min(1, fw.t);
+      const ease = 1 - Math.pow(1 - p, 2);
+      const x = fw.fromX + (fw.toX - fw.fromX) * ease;
+      const y = fw.fromY + (fw.toY - fw.fromY) * ease;
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - (fw.toX - fw.fromX) * 0.14, y + 26);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      if (p >= 1) {
+        this.fireworks.splice(i, 1);
+        this.shockwave(fw.toX, fw.toY, fw.palette[0], 110);
+        for (let k = 0; k < 26; k++) {
+          const ang = (Math.PI * 2 * k) / 26;
+          const spd = (k % 2 === 0 ? 220 : 125) + Math.random() * 45;
+          this.particles.push({
+            x: fw.toX,
+            y: fw.toY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            gravity: 210,
+            size: k % 2 === 0 ? 9 : 6,
+            rot: ang,
+            vrot: (Math.random() - 0.5) * 9,
+            life: 0.72 + Math.random() * 0.35,
+            maxLife: 1.05,
+            color: fw.palette[k % fw.palette.length],
+            star: k % 2 === 0,
+            glossyOrb: k % 2 === 1,
+          });
+        }
+      }
+    }
+
+    // Flying 3D Spinning Gold Coins
+    for (let i = this.coins.length - 1; i >= 0; i--) {
+      const c = this.coins[i];
+      if (c.delay > 0) { c.delay -= dt; continue; }
+      c.t += dt / c.dur;
+      const p = Math.min(1, c.t);
+      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const x = c.fromX + (c.toX - c.fromX) * ease;
+      const y = c.fromY + (c.toY - c.fromY) * ease - Math.sin(p * Math.PI) * c.arc;
+      c.spin += dt * 15;
+      const scaleX = Math.max(0.22, Math.abs(Math.cos(c.spin)));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scaleX, 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#b45309';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+      ctx.restore();
+      if (p >= 1) {
+        this.coins.splice(i, 1);
+        this.shockwave(c.toX, c.toY, '#facc15', 34);
+      }
+    }
+
+    // Confetti, 3D Glossy Orbs, Hearts & Star Flares
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;
@@ -716,7 +942,10 @@ class FXEngine {
       p.rot += p.vrot * dt;
       ctx.save();
       ctx.globalAlpha = Math.min(1, p.life * 1.6);
-      if (p.glossyOrb) {
+      if (p.heart) {
+        ctx.fillStyle = p.color;
+        this.drawHeart(ctx, p.x, p.y, p.size, p.rot);
+      } else if (p.glossyOrb) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * 0.72, 0, Math.PI * 2);
         ctx.fillStyle = p.color;

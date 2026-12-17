@@ -59,6 +59,8 @@ const ACHIEVEMENTS = [
   { id: 'morph_master', name: '造字魔術師', desc: '累積完成 3 題國字／拼音變身魔方', reward: 30 },
   { id: 'boss_slayer', name: '魔王大剋星', desc: '成功通過總複習大魔王挑戰', reward: 40 },
   { id: 'pet_collector', name: '神獸馴獸師', desc: '收集 4 隻以上守護神獸夥伴', reward: 30 },
+  { id: 'pet_master_12', name: '神獸大收藏家', desc: '收集 12 隻以上守護神獸夥伴', reward: 60 },
+  { id: 'nano_explorer', name: '奇幻舞台大師', desc: '體驗彩虹橋、魔鏡或小劇場互動關卡', reward: 30 },
 ];
 
 const PRAISE_BADGES = [
@@ -100,6 +102,8 @@ const LESSON_FX_CONFIG = {
   k2_L6: { action: '點亮森林數數', cheer: '一二三四五！', colors: ['#10b981', '#fde047', '#38bdf8'], focus: '平舌音 ㄗㄘㄙ・數字與時間字', floatUp: true },
   k2_L7: { action: '點亮星夜月光', cheer: '晚安小綿羊！', colors: ['#818cf8', '#f472b6', '#fde047'], focus: '介音 ㄧㄨㄩ・動物與情感字', floatUp: true },
   k2_L8: { action: '點亮識字神樹', cheer: '識字小狀元！', colors: ['#fb7185', '#fde047', '#4ade80'], focus: '韻母總合拼讀・幼小銜接核心字', floatUp: true },
+  k2_L9: { action: '啟動彩虹蔬果車', cheer: '蔬果交通嘟嘟！', colors: ['#fb7185', '#facc15', '#4ade80'], focus: '生活繪本識字・蔬果交通大發現', floatUp: true },
+  k2_L10: { action: '敲響彩虹音樂橋', cheer: '聲調真好聽！', colors: ['#f472b6', '#38bdf8', '#fde047'], focus: '四聲與輕聲專精・聲調辨音派對', floatUp: true },
   g1_L1: { action: '小船乘風破浪', cheer: '乘風破浪！', colors: ['#38bdf8', '#0ea5e9', '#fde047'], focus: '字音字形・彎彎的月兒與小船比喻', floatUp: false },
   g1_L2: { action: '綻放彩虹手印', cheer: '五彩手印！', colors: ['#fb7185', '#facc15', '#c084fc'], focus: '部首辨析・手印變花朵創意造句', floatUp: true },
   g1_L3: { action: '吹出七彩泡泡', cheer: '泡泡飛高高！', colors: ['#38bdf8', '#c084fc', '#f472b6'], focus: '前後鼻音・量詞與動態語詞運用', floatUp: true },
@@ -107,12 +111,16 @@ const LESSON_FX_CONFIG = {
   g1_L5: { action: '啟動星際飛碟', cheer: '星際好朋友！', colors: ['#a855f7', '#38bdf8', '#fde047'], focus: '形近字訂正・想像力閱讀推論', floatUp: true },
   g1_L6: { action: '小金魚吐泡泡', cheer: '游來游去真開心！', colors: ['#fb923c', '#38bdf8', '#fde047'], focus: '動作疊詞・池塘生態情境理解', floatUp: true },
   g1_L7: { action: '施放迎春煙火', cheer: '新年快樂！', colors: ['#ef4444', '#fde047', '#fb923c'], focus: '節慶吉祥話・過年習俗閱讀統整', floatUp: true },
+  g1_L8: { action: '點亮天空摩天輪', cheer: '嘉年華開演！', colors: ['#f472b6', '#38bdf8', '#fde047'], focus: '統整活動・注音變調與量詞王國', floatUp: true },
+  g1_L9: { action: '翻開櫻花童詩書', cheer: '童詩魔法書！', colors: ['#fb7185', '#c084fc', '#4ade80'], focus: '閱讀樂園・童詩想像與疊字魔法', floatUp: true },
   g2_L7: { action: '小兔森林跳躍', cheer: '活力滿滿！', colors: ['#4ade80', '#fb923c', '#fde047'], focus: '寓言成語・守株待兔寓意推論', floatUp: false },
   g2_L8: { action: '閃耀森林金角', cheer: '金角閃閃發光！', colors: ['#fde047', '#38bdf8', '#4ade80'], focus: '多音字辨析・角色心情轉折理解', floatUp: true },
   g2_L9: { action: '點亮國王皇冠', cheer: '智慧金皇冠！', colors: ['#facc15', '#ef4444', '#38bdf8'], focus: '部首組字・故事因果邏輯判斷', floatUp: false },
   g2_L10: { action: '微風吹拂牧場', cheer: '春暖花開真舒服！', colors: ['#4ade80', '#fde047', '#38bdf8'], focus: '四字語詞・季節景物描寫修辭', floatUp: true },
   g2_L11: { action: '品嚐幸福湯圓', cheer: '團圓甜在心！', colors: ['#f472b6', '#fde047', '#fb7185'], focus: '記事寫作重點・家庭溫暖情感理解', floatUp: true },
   g2_L12: { action: '點亮彩虹瀑布', cheer: '大自然真奇妙！', colors: ['#ef4444', '#fde047', '#38bdf8', '#4ade80'], focus: '譬喻與擬人修辭・自然觀察素養', floatUp: true },
+  g2_L13: { action: '啟動鐘樓魔法陣', cheer: '多音標點全過關！', colors: ['#38bdf8', '#facc15', '#a855f7'], focus: '語文天地・多音字與標點魔法城', floatUp: true },
+  g2_L14: { action: '拉開寓言紅布幕', cheer: '成語劇場開演！', colors: ['#ef4444', '#facc15', '#4ade80'], focus: '閱讀素養・成語寓言與配音劇場', floatUp: true },
 };
 
 const K2_TYPE_TO_MODE = {
@@ -134,7 +142,10 @@ function assignArcadeModes(questions) {
   // Pass 1: Assign signature primary modes
   questions.forEach((q, idx) => {
     let mode = null;
-    if (q.type === 'fill_blank' || q.type === 'sort_bucket' || q.type === 'link_pair' || q.type === 'char_morph') {
+    if (
+      q.type === 'fill_blank' || q.type === 'sort_bucket' || q.type === 'link_pair' || q.type === 'char_morph' ||
+      q.type === 'word_bridge' || q.type === 'magic_mirror' || q.type === 'story_theater'
+    ) {
       mode = q.type;
     } else if (K2_TYPE_TO_MODE[q.type]) {
       mode = K2_TYPE_TO_MODE[q.type];
@@ -646,8 +657,8 @@ class ChineseAdventureApp {
     const lastSet = new Set(lastIds);
     const seenSet = new Set((this.state.seenQuestionIds && this.state.seenQuestionIds[lesson.id]) || []);
     const isChallenge = Boolean(this.state.challengeMode);
-    const NEW_TYPES = new Set(['fill_blank', 'sort_bucket', 'link_pair', 'char_morph']);
-    const HARD_TYPES = new Set(['char_morph', 'fill_blank', 'sort_bucket', 'link_pair', 'typo', 'train']);
+    const NEW_TYPES = new Set(['fill_blank', 'sort_bucket', 'link_pair', 'char_morph', 'word_bridge', 'magic_mirror', 'story_theater']);
+    const HARD_TYPES = new Set(['char_morph', 'fill_blank', 'sort_bucket', 'link_pair', 'word_bridge', 'magic_mirror', 'story_theater', 'typo', 'train']);
 
     // Prioritize unseen -> not-in-last-run -> rest, each independently shuffled!
     const scoreBucket = (q) => {
@@ -674,11 +685,13 @@ class ChineseAdventureApp {
       return true;
     };
 
-    // 1. Guarantee 3 distinct flexible tactile mechanics (fill_blank, sort_bucket, link_pair, char_morph)
-    const newTypeOrder = shuffle(['fill_blank', 'sort_bucket', 'link_pair', 'char_morph']);
+    // 1. Guarantee 3-4 distinct flexible tactile mechanics (prioritizing brand-new Nano Banana stages when available)
+    const nanoTypes = shuffle(['word_bridge', 'magic_mirror', 'story_theater']);
+    const tactileTypes = shuffle(['fill_blank', 'sort_bucket', 'link_pair', 'char_morph']);
+    const newTypeOrder = [...nanoTypes, ...tactileTypes];
     let newPicked = 0;
     for (const nt of newTypeOrder) {
-      if (newPicked >= 3) break;
+      if (newPicked >= 4) break;
       const cand = ordered.find((q) => q.type === nt && !pickedIds.has(q.id));
       if (cand && addQ(cand)) newPicked++;
     }
@@ -944,6 +957,22 @@ class ChineseAdventureApp {
       q._morphBusy = false;
       q._morphJustForged = false;
     }
+    if (q.type === 'word_bridge' && Array.isArray(q.steps)) {
+      q._bridgeStep = 0;
+      q._bridgeDone = [];
+      q._bridgeWrongs = 0;
+      q._bridgeOptions = q.steps.map((st) => shuffle(st.options || []));
+      q._bridgeMsg = '';
+      q._bridgeBusy = false;
+    }
+    if (q.type === 'magic_mirror') {
+      q._mirrorTiles = [true, true, true, true, true, true];
+      q._mirrorRevealed = false;
+      q._mirrorBusy = false;
+    }
+    if (q.type === 'story_theater') {
+      q._theaterBusy = false;
+    }
     return q;
   }
 
@@ -1060,6 +1089,16 @@ class ChineseAdventureApp {
     } else if (q.type === 'char_morph' && Array.isArray(q.steps)) {
       const st = q.steps[q._morphStep];
       if (st) q._hintMorphAns = st.answer;
+    } else if (q.type === 'word_bridge' && Array.isArray(q.steps)) {
+      const st = q.steps[q._bridgeStep];
+      if (st) q._hintBridgeAns = st.answer;
+    } else if (q.type === 'magic_mirror') {
+      q._mirrorTiles = [false, false, false, false, false, false];
+      q._mirrorRevealed = true;
+      if (Array.isArray(q.shuffledOptions) && q.answer && q.shuffledOptions.length >= 3) {
+        const wrongs = shuffle(q.shuffledOptions.filter((o) => o !== q.answer));
+        q._eliminatedOpts = wrongs.slice(0, Math.min(2, q.shuffledOptions.length - 2));
+      }
     } else if (q.type === 'train' && Array.isArray(q.answerOrder)) {
       q._hintTrainText = q.answerOrder[q.hooked.length] || '';
     } else if ((q.type === 'memory' || q.type === 'k2_match') && Array.isArray(q.memCards)) {
@@ -1097,7 +1136,11 @@ class ChineseAdventureApp {
     if ((mc.sort_bucket || 0) >= 3) this.unlockAchievement('sort_master', newly);
     if ((mc.link_pair || 0) >= 3) this.unlockAchievement('link_master', newly);
     if ((mc.char_morph || 0) >= 3) this.unlockAchievement('morph_master', newly);
+    if (((mc.word_bridge || 0) + (mc.magic_mirror || 0) + (mc.story_theater || 0)) >= 1) {
+      this.unlockAchievement('nano_explorer', newly);
+    }
     if ((this.state.unlockedPets || []).length >= 4) this.unlockAchievement('pet_collector', newly);
+    if ((this.state.unlockedPets || []).length >= 12) this.unlockAchievement('pet_master_12', newly);
     if (newly.length > 0) {
       if (!Array.isArray(s.newlyUnlockedBadges)) s.newlyUnlockedBadges = [];
       newly.forEach((b) => {
@@ -1130,7 +1173,7 @@ class ChineseAdventureApp {
       }
     }
 
-    if (isRight && q && ['fill_blank', 'sort_bucket', 'link_pair', 'char_morph'].includes(q.type)) {
+    if (isRight && q && ['fill_blank', 'sort_bucket', 'link_pair', 'char_morph', 'word_bridge', 'magic_mirror', 'story_theater'].includes(q.type)) {
       if (!this.state.modeClears) this.state.modeClears = {};
       this.state.modeClears[q.type] = (this.state.modeClears[q.type] || 0) + 1;
     }
@@ -1206,11 +1249,16 @@ class ChineseAdventureApp {
       const cy = window.innerHeight * 0.36;
       const activeLid = this.getCurrentLessonId();
       const lCfg = activeLid && LESSON_FX_CONFIG[activeLid];
+      const coinTarget = document.querySelector('.game-hud-coin-chip') || document.getElementById('hud-coins-val');
+      const ctr = coinTarget ? coinTarget.getBoundingClientRect() : { left: window.innerWidth - 110, top: 28, width: 20, height: 20 };
+      this.fx.coinFountain(cx, cy + 40, ctr.left + ctr.width / 2, ctr.top + ctr.height / 2, s.combo >= 3 ? 8 : 5);
+      this.fx.comboSupernova(s.combo, cx, cy);
 
       if (s.isBoss) {
         this.sound.playCannon();
         this.fx.confettiBurst(cx, cy * 0.7, 56);
         this.fx.shockwave(cx, cy * 0.7, '#fb7185', 140);
+        this.fx.launchFirework(cx, cy * 0.5);
         this.fx.floatText(cx, cy * 0.7, '星光砲命中！', '#fb7185');
         this.fx.screenShake(9);
         const remaining = Math.max(0, 1 - s.correctCount / s.questions.length);
@@ -1246,11 +1294,13 @@ class ChineseAdventureApp {
         'memCards', 'memMatched', 'memPeeking',
         '_peekTimerSet', '_memFlippedIds', '_memLock',
         '_hintShown', '_hintText', '_eliminatedOpts', '_hintCharRange',
-        '_hintTileText', '_hintBucketId', '_hintPairId', '_hintMorphAns', '_hintTrainText',
+        '_hintTileText', '_hintBucketId', '_hintPairId', '_hintMorphAns', '_hintBridgeAns', '_hintTrainText',
         '_blankSlots', '_lockedSlots', '_tiles', '_activeSlot', '_fillRetries', '_fillMsg',
         '_sortQueue', '_sortIdx', '_bucketSorted', '_sortWrongs', '_sortMsg',
         '_linkLeft', '_linkRight', '_selLeft', '_selRight', '_linkMatched', '_linkWrongs', '_linkMsg', '_linkMismatchPair',
         '_morphStep', '_morphDone', '_morphWrongs', '_morphOptions', '_morphMsg', '_morphBusy', '_morphJustForged',
+        '_bridgeStep', '_bridgeDone', '_bridgeWrongs', '_bridgeOptions', '_bridgeMsg', '_bridgeBusy',
+        '_mirrorTiles', '_mirrorRevealed', '_mirrorBusy', '_theaterBusy',
         '_isCrownFinale',
       ].forEach((k) => { delete cleanCopy[k]; });
       this.state.mistakes[q.id] = cleanCopy;
@@ -1412,11 +1462,45 @@ class ChineseAdventureApp {
     this.render();
   }
 
-  spinGacha() {
-    if (this.gachaRolling || this.state.coins < 50) return;
-    this.state.coins -= 50;
+  _drawOnePet(minTier = 0, forceNew = false) {
+    const locked = PET_CATALOG.filter((p) => !this.state.unlockedPets.includes(p.id));
+    const eligibleLocked = locked.filter((p) => (p.tier || 0) >= minTier);
+    let pool;
+    if (forceNew && locked.length > 0) {
+      pool = eligibleLocked.length > 0 ? eligibleLocked : locked;
+    } else if (eligibleLocked.length > 0) {
+      pool = eligibleLocked;
+    } else if (locked.length > 0 && Math.random() < 0.85) {
+      pool = locked;
+    } else {
+      const highTier = PET_CATALOG.filter((p) => (p.tier || 0) >= minTier);
+      pool = highTier.length > 0 ? highTier : PET_CATALOG;
+    }
+    const won = pool[Math.floor(Math.random() * pool.length)];
+    let isNew = false;
+    if (!this.state.unlockedPets.includes(won.id)) {
+      this.state.unlockedPets.push(won.id);
+      isNew = true;
+    } else {
+      this.state.gems += 3;
+      this.state.coins += 15;
+    }
+    return { ...won, isNew };
+  }
+
+  spinGacha(mode = 'single') {
+    if (this.gachaRolling) return;
+    if (mode === 'single' && this.state.coins < 50) return;
+    if (mode === 'triple' && this.state.coins < 135) return;
+    if (mode === 'gem_wish' && this.state.gems < 5) return;
+
+    if (mode === 'single') this.state.coins -= 50;
+    else if (mode === 'triple') this.state.coins -= 135;
+    else if (mode === 'gem_wish') this.state.gems -= 5;
+
     this.gachaRolling = true;
     this.gachaLastWon = null;
+    this.gachaLastBatch = null;
     this.sound.playGachaSpin();
     this.world.setScene('gacha');
     this.world.triggerGachaSpin();
@@ -1424,32 +1508,63 @@ class ChineseAdventureApp {
     this.render();
 
     setTimeout(() => {
-      const locked = PET_CATALOG.filter((p) => !this.state.unlockedPets.includes(p.id));
-      let won;
-      let isNew = false;
-      if (locked.length > 0) {
-        won = locked[Math.floor(Math.random() * locked.length)];
-        this.state.unlockedPets.push(won.id);
-        isNew = true;
+      let results = [];
+      if (mode === 'triple') {
+        results.push(this._drawOnePet(0, false));
+        results.push(this._drawOnePet(1, false));
+        results.push(this._drawOnePet(2, true)); // 3rd pull guaranteed Super Rare+ & prefers new!
+      } else if (mode === 'gem_wish') {
+        results.push(this._drawOnePet(2, true));
       } else {
-        won = PET_CATALOG[Math.floor(Math.random() * PET_CATALOG.length)];
-        this.state.gems += 5;
+        results.push(this._drawOnePet(0, false));
       }
-      if (this.state.unlockedPets.length >= 4) {
-        this.unlockAchievement('pet_collector');
-      }
-      this.state.equippedPet = won.id;
-      this.world.setPet(won.id);
-      this.world.showGachaPet(won.id);
+
+      if (this.state.unlockedPets.length >= 4) this.unlockAchievement('pet_collector');
+      if (this.state.unlockedPets.length >= 12) this.unlockAchievement('pet_master_12');
+
+      const bestWon = [...results].sort((a, b) => (b.tier || 0) - (a.tier || 0))[0];
+      this.state.equippedPet = bestWon.id;
+      this.world.setPet(bestWon.id);
+      this.world.showGachaPet(bestWon.id);
       this.sound.playGachaReveal();
+
+      const cx = window.innerWidth * 0.5;
+      const cy = window.innerHeight * 0.34;
+      if ((bestWon.tier || 0) >= 4 || mode === 'triple') {
+        this.fx.screenFlash('rgba(250, 204, 21, 0.36)', 0.36);
+        this.fx.launchFirework(window.innerWidth * 0.28, window.innerHeight * 0.25);
+        this.fx.launchFirework(window.innerWidth * 0.72, window.innerHeight * 0.25);
+        this.fx.confettiBurst(cx, cy, 56);
+      } else {
+        this.fx.confettiBurst(cx, cy, 36);
+        this.fx.magicDustBurst(cx, cy, 24);
+      }
+
       if (this.state.autoRead) {
-        this.sound.speak(`哇！恭喜轉出${won.rarity}守護神獸，${won.name}！${won.desc}`);
+        if (mode === 'triple') {
+          this.sound.speak(`哇！三連抽大豐收！獲得 ${results.map((r) => r.name).join('、')}！`);
+        } else {
+          this.sound.speak(`哇！恭喜轉出${bestWon.rarity}守護神獸，${bestWon.name}！${bestWon.desc}`);
+        }
       }
       this.gachaRolling = false;
-      this.gachaLastWon = { ...won, isNew };
+      this.gachaLastWon = bestWon;
+      this.gachaLastBatch = results;
       this.saveState();
       this.render();
-    }, 780);
+    }, 760);
+  }
+
+  petCheerInteract(petId, el) {
+    const pet = PET_CATALOG.find((p) => p.id === petId);
+    if (!pet) return;
+    const r = el ? el.getBoundingClientRect() : { left: window.innerWidth * 0.5, top: window.innerHeight * 0.4, width: 0, height: 0 };
+    this.sound.playSparkleBurst();
+    this.fx.heartBurst(r.left + r.width / 2, r.top + 24, 14);
+    this.fx.floatText(r.left + r.width / 2, r.top, pet.cheer || '一起加油！', pet.color || '#f59e0b');
+    if (this.state.autoRead) {
+      this.sound.speak(pet.cheer || `${pet.name}陪你一起加油！`);
+    }
   }
 
   equipPet(petId) {
@@ -1481,6 +1596,8 @@ class ChineseAdventureApp {
   getPetArt(petId) {
     const art = window.__ART__ || {};
     const ls = art.lessons || {};
+    const ps = art.pets || {};
+    if (ps[petId]) return ps[petId];
     const map = {
       shiba: art.badge,
       unicorn: ls.g1_L3,
@@ -2139,6 +2256,12 @@ class ChineseAdventureApp {
       this.renderLinkPairMode(arena, q, s);
     } else if (mode === 'char_morph') {
       this.renderCharMorphMode(arena, q, s);
+    } else if (mode === 'word_bridge') {
+      this.renderWordBridgeMode(arena, q, s);
+    } else if (mode === 'magic_mirror') {
+      this.renderMagicMirrorMode(arena, q, s);
+    } else if (mode === 'story_theater') {
+      this.renderStoryTheaterMode(arena, q, s);
     } else if (mode === 'dart') {
       if (isK2) this.renderK2SoundMode(arena, q, s, true);
       else this.renderDartMode(arena, q, s);
@@ -3474,8 +3597,9 @@ class ChineseAdventureApp {
     const boltOrigin = document.getElementById('judge-bolt-origin');
     const yesBtn = document.getElementById('judge-yes');
     const noBtn = document.getElementById('judge-no');
+    const expectedPick = (q.answer === true || q.answer === '⭕') ? '⭕' : '❌';
     if (s.answered) {
-      if (q.answer === '⭕') {
+      if (expectedPick === '⭕') {
         yesBtn.classList.add('correct-pick');
         if (s.pickedValue === '❌') noBtn.classList.add('wrong-pick');
       } else {
@@ -3500,7 +3624,7 @@ class ChineseAdventureApp {
         br.top + br.height / 2,
         () => {
           q._judgeBusy = false;
-          this.handleAnswer(q.answer === picked, picked);
+          this.handleAnswer(expectedPick === picked, picked);
         }
       );
     };
@@ -4392,6 +4516,313 @@ class ChineseAdventureApp {
     });
   }
 
+  renderWordBridgeMode(arena, q, s) {
+    const steps = q.steps || [];
+    const curIdx = Math.min(q._bridgeStep || 0, Math.max(0, steps.length - 1));
+    const doneList = q._bridgeDone || [];
+    const step = steps[curIdx];
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.word_bridge) || '';
+    const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
+    const petImg = this.getPetArt(currentPet.id);
+    const petStepPos = s.answered ? steps.length + 1 : doneList.length; // 0=start, 1..3=planks, 4=chest
+
+    const planksHtml = steps.map((st, idx) => {
+      const isDone = idx < doneList.length || s.answered;
+      const isCur = !s.answered && idx === curIdx;
+      const label = isDone ? this.fmtText(st.answer, q) : (isCur ? '？' : `第 ${idx + 1} 步`);
+      return `
+        <div class="bridge-plank-node ${isDone ? 'is-built' : ''} ${isCur ? 'is-current' : ''}">
+          ${petStepPos === idx + 1 ? `<img class="bridge-pet-jumper" src="${petImg}" alt="" />` : ''}
+          <div class="bridge-plank-tile">${label}</div>
+        </div>
+      `;
+    }).join('');
+
+    arena.innerHTML = `
+      <div class="nano-stage-card word-bridge-stage">
+        <div class="bridge-scene-viewport" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          <div class="bridge-scene-scrim"></div>
+          <div class="bridge-progress-chip">彩虹橋進度：${Math.min(doneList.length, steps.length)} / ${steps.length} 塊</div>
+          <div class="bridge-crossing-lane">
+            <div class="bridge-bank start-bank">
+              ${petStepPos === 0 ? `<img class="bridge-pet-jumper" src="${petImg}" alt="" />` : ''}
+              <span class="bridge-bank-pill">起點島</span>
+            </div>
+            <div class="bridge-planks-row">${planksHtml}</div>
+            <div class="bridge-bank goal-bank ${s.answered ? 'is-reached' : ''}">
+              ${petStepPos > steps.length ? `<img class="bridge-pet-jumper" src="${petImg}" alt="" />` : ''}
+              <span class="bridge-bank-pill">${iconMilestoneChest(s.answered, false, 20)} <span>寶箱岸</span></span>
+            </div>
+          </div>
+        </div>
+        ${q._bridgeMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._bridgeMsg)}</div>` : ''}
+        ${!s.answered && step ? `
+          <div class="bridge-clue-box" id="bridge-clue-box">
+            <span class="bridge-step-tag">第 ${curIdx + 1} 塊彩虹橋板</span>
+            <div class="bridge-clue-text">${this.fmtText(step.clue, q)}</div>
+          </div>
+          <div class="bridge-options-row" id="bridge-opts-row"></div>
+        ` : `
+          <div class="bridge-clue-box is-complete">
+            <div class="bridge-clue-text">彩虹造詞橋鋪設完成！${escapeHtml(currentPet.name)}順利拿到黃金寶箱！</div>
+          </div>
+        `}
+      </div>
+    `;
+
+    if (s.answered || !step) return;
+    const optsRow = document.getElementById('bridge-opts-row');
+    const stepOpts = (q._bridgeOptions && q._bridgeOptions[curIdx]) || step.options || [];
+    stepOpts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bridge-plank-btn';
+      btn.dataset.optIdx = idx;
+      if (q._hintShown && q._hintBridgeAns === opt) {
+        btn.classList.add('hint-glow-target');
+      }
+      const isPureZy = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(stripDisplayEmojis(opt));
+      btn.innerHTML = `<span class="bridge-opt-text">${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : this.fmtText(opt, q)}</span>`;
+      btn.onclick = () => {
+        if (s.answered || q._bridgeBusy) return;
+        const r = btn.getBoundingClientRect();
+        if (opt === step.answer) {
+          q._bridgeBusy = true;
+          q._bridgeMsg = '';
+          this.sound.playPairMatch();
+          this.fx.magicDustBurst(r.left + r.width / 2, r.top + r.height / 2, 22);
+          this.fx.shockwave(r.left + r.width / 2, r.top + r.height / 2, '#38bdf8', 95);
+          if (this.state.autoRead) {
+            this.sound.speak(step.tts || opt);
+          }
+          doneList.push(step);
+          if (curIdx + 1 >= steps.length) {
+            this.fx.launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.25);
+            this.render();
+            setTimeout(() => {
+              q._bridgeBusy = false;
+              this.handleAnswer((q._bridgeWrongs || 0) <= 1, steps.map((x) => x.answer).join('→'));
+            }, 460);
+          } else {
+            q._bridgeStep = curIdx + 1;
+            if (q._hintShown && steps[q._bridgeStep]) {
+              q._hintBridgeAns = steps[q._bridgeStep].answer;
+            }
+            this.render();
+            setTimeout(() => { q._bridgeBusy = false; }, 220);
+          }
+        } else {
+          q._bridgeWrongs = (q._bridgeWrongs || 0) + 1;
+          this.sound.playWrong();
+          q._bridgeMsg = '這塊橋板不太合喔！再看看提示，換一塊彩虹橋板試試！';
+          this.render();
+        }
+      };
+      optsRow.appendChild(btn);
+    });
+  }
+
+  renderMagicMirrorMode(arena, q, s) {
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.magic_mirror) || '';
+    const tiles = Array.isArray(q._mirrorTiles) ? q._mirrorTiles : [true, true, true, true, true, true];
+    const clearedCount = tiles.filter((covered) => !covered).length;
+    const isRevealed = Boolean(s.answered || q._mirrorRevealed || clearedCount >= 3);
+    const isK2 = Boolean(q.id && q.id.startsWith('k2_'));
+
+    arena.innerHTML = `
+      <div class="nano-stage-card magic-mirror-stage">
+        <div class="mirror-viewport" id="mirror-viewport" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          <div class="mirror-oval-lens ${isRevealed ? 'is-clear' : ''}" id="mirror-lens">
+            <div class="mirror-clue-underlay">
+              ${q.revealBadge ? `<span class="mirror-clue-badge">${escapeHtml(q.revealBadge)}</span>` : ''}
+              ${isK2 && q.pic ? `<span class="k2-clue-illus">${getK2WordIllustrationSvg(q.charFocus || q.answer, q.pic)}</span>` : ''}
+              <div class="mirror-clue-main">${this.fmtText(q.revealClue || q.charFocus || '', q)}</div>
+            </div>
+            ${!isRevealed ? `
+              <div class="mirror-mist-grid" id="mirror-mist-grid">
+                ${tiles.map((covered, i) => `
+                  <button type="button" class="mirror-mist-tile ${covered ? '' : 'is-wiped'}" data-mist-idx="${i}" aria-label="擦去魔法迷霧">
+                    <span class="mist-sparkle-dot"></span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          <div class="mirror-toolbar">
+            <button type="button" id="btn-mirror-blow" class="toy-btn sm sun mirror-blow-btn" ${isRevealed ? 'disabled' : ''}>
+              <span>${isRevealed ? '魔鏡已完全顯影！' : `施展吹霧魔法（已擦 ${clearedCount}/6）`}</span>
+            </button>
+            <button type="button" id="btn-mirror-speak" class="toy-btn sm mirror-speak-btn">
+              ${iconSpeaker(true, 16)} <span>聽線索</span>
+            </button>
+          </div>
+        </div>
+        <div class="mirror-options-grid" id="mirror-opts-grid"></div>
+      </div>
+    `;
+
+    const blowBtn = document.getElementById('btn-mirror-blow');
+    if (blowBtn && !isRevealed) {
+      blowBtn.onclick = () => {
+        const lens = document.getElementById('mirror-lens');
+        const lr = lens ? lens.getBoundingClientRect() : blowBtn.getBoundingClientRect();
+        q._mirrorTiles = [false, false, false, false, false, false];
+        q._mirrorRevealed = true;
+        this.sound.playSparkleBurst();
+        this.fx.magicDustBurst(lr.left + lr.width / 2, lr.top + lr.height / 2, 28);
+        this.fx.shockwave(lr.left + lr.width / 2, lr.top + lr.height / 2, '#c084fc', 110);
+        if (this.state.autoRead && q.revealClue) {
+          this.sound.speak(stripDisplayEmojis(q.revealClue));
+        }
+        this.render();
+      };
+    }
+
+    const spkBtn = document.getElementById('btn-mirror-speak');
+    if (spkBtn) {
+      spkBtn.onclick = () => {
+        this.sound.playPop();
+        this.sound.speak(q.tts || q.revealClue || q.prompt);
+      };
+    }
+
+    const mistGrid = document.getElementById('mirror-mist-grid');
+    if (mistGrid && !isRevealed) {
+      const wipeTile = (btn) => {
+        const idx = Number(btn.dataset.mistIdx);
+        if (!q._mirrorTiles[idx]) return;
+        q._mirrorTiles[idx] = false;
+        const br = btn.getBoundingClientRect();
+        this.sound.playPop();
+        this.fx.magicDustBurst(br.left + br.width / 2, br.top + br.height / 2, 12);
+        const nowCleared = q._mirrorTiles.filter((c) => !c).length;
+        if (nowCleared >= 3) {
+          q._mirrorRevealed = true;
+          this.sound.playSparkleBurst();
+        }
+        this.render();
+      };
+      mistGrid.querySelectorAll('.mirror-mist-tile').forEach((tileBtn) => {
+        tileBtn.onclick = () => wipeTile(tileBtn);
+        tileBtn.onpointerenter = (e) => {
+          if (e && e.buttons === 1) wipeTile(tileBtn);
+        };
+      });
+    }
+
+    const optsWrap = document.getElementById('mirror-opts-grid');
+    (q.shuffledOptions || []).forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mirror-crystal-opt';
+      btn.dataset.optIdx = idx;
+      if (s.answered) {
+        if (opt === q.answer) btn.classList.add('correct-pick');
+        else if (opt === s.pickedValue) btn.classList.add('wrong-pick');
+      }
+      const isPureZy = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(stripDisplayEmojis(opt));
+      btn.innerHTML = `<span class="mirror-opt-label">${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : this.fmtText(opt, q)}</span>`;
+      btn.onclick = () => {
+        if (s.answered || q._mirrorBusy) return;
+        q._mirrorBusy = true;
+        q._mirrorRevealed = true;
+        q._mirrorTiles = [false, false, false, false, false, false];
+        const br = btn.getBoundingClientRect();
+        const lens = document.getElementById('mirror-lens');
+        const lr = lens ? lens.getBoundingClientRect() : { left: window.innerWidth / 2, top: br.top - 90, width: 0, height: 0 };
+        this.sound.playSparkleBurst();
+        this.fx.flyItem(
+          br.left + br.width / 2,
+          br.top + br.height / 2,
+          lr.left + lr.width / 2,
+          lr.top + lr.height / 2,
+          'star_orb',
+          'rgba(192, 132, 252, 0.92)',
+          () => {
+            q._mirrorBusy = false;
+            this.fx.magicDustBurst(lr.left + lr.width / 2, lr.top + lr.height / 2, 22);
+            this.handleAnswer(opt === q.answer, opt);
+          },
+          48,
+          'star_orb'
+        );
+      };
+      optsWrap.appendChild(btn);
+    });
+  }
+
+  renderStoryTheaterMode(arena, q, s) {
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.story_theater) || '';
+    const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
+    const petImg = this.getPetArt(currentPet.id);
+    const activeLine = (s.answered && s.isCorrect && q.reaction) ? q.reaction : (q.line || '');
+
+    arena.innerHTML = `
+      <div class="nano-stage-card story-theater-stage">
+        <div class="theater-viewport ${s.answered && s.isCorrect ? 'is-applause' : ''}" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          <div class="theater-spotlight-overlay"></div>
+          <div class="theater-stage-inner">
+            <button type="button" class="theater-actor-avatar-btn" id="btn-theater-actor" title="點我重聽主角台詞">
+              <img class="theater-actor-img" src="${petImg}" alt="${escapeHtml(q.speaker || currentPet.name)}" />
+              <span class="theater-speaker-tag">${escapeHtml(q.speaker || currentPet.name)}</span>
+            </button>
+            <div class="theater-speech-bubble" id="theater-speech-bubble">
+              <div class="theater-speech-text">${this.fmtText(activeLine, q)}</div>
+              <button type="button" id="btn-theater-read" class="toy-btn sm sun theater-voice-btn">
+                ${iconSpeaker(true, 15)} <span>聽主角說</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        ${q.sceneTask ? `<div class="theater-task-bar">${this.fmtText(q.sceneTask, q)}</div>` : ''}
+        <div class="theater-options-grid" id="theater-opts-grid"></div>
+      </div>
+    `;
+
+    const speakLine = () => {
+      this.sound.playPop();
+      this.sound.speak(`${q.speaker || ''}說：${stripDisplayEmojis(activeLine)}`);
+    };
+    const actorBtn = document.getElementById('btn-theater-actor');
+    if (actorBtn) {
+      actorBtn.onclick = () => {
+        const r = actorBtn.getBoundingClientRect();
+        this.fx.heartBurst(r.left + r.width / 2, r.top + 10, 8);
+        speakLine();
+      };
+    }
+    const readBtn = document.getElementById('btn-theater-read');
+    if (readBtn) readBtn.onclick = speakLine;
+
+    const optsWrap = document.getElementById('theater-opts-grid');
+    (q.shuffledOptions || []).forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theater-script-btn';
+      btn.dataset.optIdx = idx;
+      if (s.answered) {
+        if (opt === q.answer) btn.classList.add('correct-pick');
+        else if (opt === s.pickedValue) btn.classList.add('wrong-pick');
+      }
+      this.populateArcadeOption(btn, opt, q, '');
+      btn.onclick = () => {
+        if (s.answered || q._theaterBusy) return;
+        q._theaterBusy = true;
+        const br = btn.getBoundingClientRect();
+        const isOk = opt === q.answer;
+        if (isOk) {
+          this.fx.heartBurst(br.left + br.width / 2, br.top, 14);
+          this.fx.magicDustBurst(window.innerWidth * 0.5, window.innerHeight * 0.35, 22);
+        }
+        setTimeout(() => {
+          q._theaterBusy = false;
+          this.handleAnswer(isOk, opt);
+        }, 160);
+      };
+      optsWrap.appendChild(btn);
+    });
+  }
+
   renderVictory(deck) {
     const s = this.session;
     const canGacha = this.state.coins >= 50;
@@ -4491,27 +4922,61 @@ class ChineseAdventureApp {
   }
 
   renderGacha(deck) {
-    const canSpin = this.state.coins >= 50 && !this.gachaRolling;
+    const canSingle = this.state.coins >= 50 && !this.gachaRolling;
+    const canTriple = this.state.coins >= 135 && !this.gachaRolling;
+    const canGemWish = this.state.gems >= 5 && !this.gachaRolling;
+    const unlockedCount = this.state.unlockedPets.length;
+    const totalCount = PET_CATALOG.length;
+    const pct = Math.round((unlockedCount / Math.max(1, totalCount)) * 100);
+    const batch = Array.isArray(this.gachaLastBatch) && this.gachaLastBatch.length > 0 ? this.gachaLastBatch : null;
+
     deck.innerHTML = `
       <div class="subview-header">
         <div>
-          <span class="pedagogy-tag">闖關累積金幣獎勵兌換</span>
-          <h2 class="subview-title">守護神獸扭蛋殿堂（已收集 ${this.state.unlockedPets.length} / ${PET_CATALOG.length}）</h2>
+          <span class="pedagogy-tag">24 隻皮克斯 3D 守護神獸・闖關金幣與寶石兌換</span>
+          <h2 class="subview-title">守護神獸扭蛋殿堂（已收集 ${unlockedCount} / ${totalCount}）</h2>
         </div>
         <div class="subview-actions">
-          <button id="btn-spin-gacha" class="toy-btn coral" ${!canSpin ? 'disabled' : ''}>
-            ${iconGachaGlobe(20)} <span>${this.gachaRolling ? '轉動扭蛋中…' : '轉動扭蛋（50 金幣）'}</span>
-          </button>
           <button id="btn-gacha-back" class="toy-btn">${iconBackArrow(16)} <span>返回地圖</span></button>
         </div>
       </div>
 
-      ${this.gachaLastWon ? `
-        <div class="feedback-sheet good" style="margin-top:14px;">
-          <img class="pet-3d-avatar" src="${this.getPetArt(this.gachaLastWon.id)}" alt="" />
-          <div class="feedback-main-col">
-            <strong style="font-size:1.12rem;color:#065f46;">${this.gachaLastWon.isNew ? '恭喜獲得全新守護夥伴！' : '夥伴星力提升（額外 +5 寶石）！'}</strong>
-            <div><strong>${escapeHtml(this.gachaLastWon.name)}</strong>（${escapeHtml(this.gachaLastWon.rarity)}）— ${escapeHtml(stripDisplayEmojis(this.gachaLastWon.desc || ''))}</div>
+      <div class="gacha-control-panel">
+        <div class="gacha-progress-wrap">
+          <div class="gacha-progress-head">
+            <span>神獸圖鑑收集進度（含 12 隻全新 Nano Banana 3D 新神獸）</span>
+            <strong>${unlockedCount} / ${totalCount}（${pct}%）</strong>
+          </div>
+          <div class="victory-explore-track">
+            <div class="victory-explore-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+        <div class="gacha-pull-row">
+          <button id="btn-spin-gacha" class="toy-btn coral gacha-pull-btn" ${!canSingle ? 'disabled' : ''}>
+            ${iconGachaGlobe(20)} <span>${this.gachaRolling ? '轉動扭蛋中…' : '單抽扭蛋（50 金幣）'}</span>
+          </button>
+          <button id="btn-spin-triple" class="toy-btn sun gacha-pull-btn" ${!canTriple ? 'disabled' : ''}>
+            ${iconTrophyBadge(20)} <span>三連抽必出超稀有+（135 金幣）</span>
+          </button>
+          <button id="btn-spin-gem" class="toy-btn primary gacha-pull-btn" ${!canGemWish ? 'disabled' : ''}>
+            ${iconStarGem(18)} <span>星願必中新神獸（5 寶石）</span>
+          </button>
+        </div>
+      </div>
+
+      ${batch ? `
+        <div class="gacha-reveal-banner">
+          <div class="gacha-reveal-title">
+            ${batch.length > 1 ? '三連抽奇蹟降臨！恭喜獲得以下守護夥伴：' : (batch[0].isNew ? '恭喜獲得全新守護夥伴！' : '夥伴星力提升（回饋 +3 寶石 ＆ +15 金幣）！')}
+          </div>
+          <div class="gacha-reveal-cards">
+            ${batch.map((w) => `
+              <div class="gacha-reveal-item tier-${w.tier || 1}">
+                <img class="pet-3d-avatar" src="${this.getPetArt(w.id)}" alt="${escapeHtml(w.name)}" />
+                <div class="gacha-reveal-name">${escapeHtml(w.name)}</div>
+                <div class="gacha-reveal-rarity">${escapeHtml(w.rarity)} ${w.isNew ? '・NEW!' : '・星力+1'}</div>
+              </div>
+            `).join('')}
           </div>
         </div>
       ` : ''}
@@ -4521,14 +4986,18 @@ class ChineseAdventureApp {
 
     document.getElementById('btn-gacha-back').onclick = () => this.goHub();
     const spinBtn = document.getElementById('btn-spin-gacha');
-    if (canSpin) spinBtn.onclick = () => this.spinGacha();
+    if (canSingle && spinBtn) spinBtn.onclick = () => this.spinGacha('single');
+    const triBtn = document.getElementById('btn-spin-triple');
+    if (canTriple && triBtn) triBtn.onclick = () => this.spinGacha('triple');
+    const gemBtn = document.getElementById('btn-spin-gem');
+    if (canGemWish && gemBtn) gemBtn.onclick = () => this.spinGacha('gem_wish');
 
     const grid = document.getElementById('pets-grid');
     PET_CATALOG.forEach((p) => {
       const unlocked = this.state.unlockedPets.includes(p.id);
       const equipped = this.state.equippedPet === p.id;
       const card = document.createElement('div');
-      card.className = `pet-card ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
+      card.className = `pet-card tier-${p.tier || 0} ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
       card.id = `pet-card-${p.id}`;
       card.innerHTML = `
         ${unlocked
@@ -4537,8 +5006,9 @@ class ChineseAdventureApp {
         <div class="pet-name">${unlocked ? escapeHtml(p.name) : '神秘守護蛋'}</div>
         <div class="pet-rarity">${escapeHtml(p.rarity)}</div>
         <div class="pet-equip-tag">
-          ${equipped ? '目前陪伴中' : unlocked ? '點擊設為夥伴' : '50 金幣扭蛋解鎖'}
+          ${equipped ? '目前陪伴中' : unlocked ? '點擊設為夥伴' : '扭蛋解鎖'}
         </div>
+        ${unlocked ? `<button type="button" class="pet-cheer-btn" data-pet-cheer="${p.id}">摸摸頭・聽加油</button>` : ''}
       `;
       if (unlocked) {
         card.onclick = () => {
@@ -4546,6 +5016,13 @@ class ChineseAdventureApp {
           this.fx.confettiBurst(r.left + r.width / 2, r.top + 40, 22);
           this.equipPet(p.id);
         };
+        const cheerBtn = card.querySelector('.pet-cheer-btn');
+        if (cheerBtn) {
+          cheerBtn.onclick = (e) => {
+            e.stopPropagation();
+            this.petCheerInteract(p.id, card);
+          };
+        }
       }
       grid.appendChild(card);
     });

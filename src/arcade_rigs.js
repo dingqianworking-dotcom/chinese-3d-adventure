@@ -130,6 +130,30 @@ const HERO_STAGE_META = {
     accent: '#ea580c',
     bgGrad: 'linear-gradient(155deg, #fff7ed 0%, #ffedd5 48%, #fef08a 100%)',
   },
+  word_bridge: {
+    badge: '彩虹跳島造詞橋',
+    shortName: '彩虹造詞橋',
+    readyTitle: '鋪設彩虹跳島造詞橋！',
+    readyAction: '連鋪三塊星光橋板・陪神獸跳過彩虹河',
+    accent: '#0284c7',
+    bgGrad: 'linear-gradient(155deg, #e0f2fe 0%, #dcfce7 50%, #fef9c3 100%)',
+  },
+  magic_mirror: {
+    badge: '奇幻魔鏡刮刮樂',
+    shortName: '魔鏡刮刮樂',
+    readyTitle: '擦亮奇幻水晶魔鏡！',
+    readyAction: '撥開閃亮魔法迷霧・找出隱藏線索破案',
+    accent: '#9333ea',
+    bgGrad: 'linear-gradient(155deg, #f5f3ff 0%, #e0f2fe 50%, #fae8ff 100%)',
+  },
+  story_theater: {
+    badge: '皮克斯配音小劇場',
+    shortName: '配音小劇場',
+    readyTitle: '皮克斯故事劇場開演！',
+    readyAction: '幫主角挑對台詞動作・贏得滿堂喝采',
+    accent: '#be123c',
+    bgGrad: 'linear-gradient(155deg, #fff1f2 0%, #fef3c7 52%, #e0e7ff 100%)',
+  },
 };
 
 function getBowHeroSvg() {
@@ -900,6 +924,14 @@ function getMorphHeroSvg() {
   </svg>`;
 }
 
+function getNanoStageMedallion(mode) {
+  const src = (typeof window !== 'undefined' && window.__ART__ && window.__ART__.stages && window.__ART__.stages[mode]) || '';
+  if (src) {
+    return `<div class="nano-stage-medallion mode-${mode}"><img class="hero-svg nano-stage-preview-img" src="${src}" alt="" draggable="false" /></div>`;
+  }
+  return getMorphHeroSvg();
+}
+
 function getHeroRigByMode(mode, stateHint = '') {
   switch (mode) {
     case 'dart': return getBowHeroSvg();
@@ -918,6 +950,9 @@ function getHeroRigByMode(mode, stateHint = '') {
     case 'sort_bucket': return getSorterHeroSvg();
     case 'link_pair': return getLinkHeroSvg();
     case 'char_morph': return getMorphHeroSvg();
+    case 'word_bridge': return getNanoStageMedallion('word_bridge');
+    case 'magic_mirror': return getNanoStageMedallion('magic_mirror');
+    case 'story_theater': return getNanoStageMedallion('story_theater');
     default: return getClawHeroSvg();
   }
 }

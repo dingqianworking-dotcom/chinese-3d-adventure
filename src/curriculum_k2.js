@@ -2213,12 +2213,18 @@ const K2_BOSS_EXTRAS = [
 ];
 
 const { K2_LESSON_EXTRAS, K2_BOSS_PLUS } = require('./curriculum_plus_k2');
+const { K2_NEW_LESSONS, EXISTING_LESSON_NANO_EXTRAS } = require('./curriculum_v14_islands');
 K2_LESSONS.forEach((l) => {
   const extras = K2_LESSON_EXTRAS[l.id];
   if (Array.isArray(extras) && extras.length) {
     l.questions.push(...extras);
   }
+  const nano = EXISTING_LESSON_NANO_EXTRAS[l.id];
+  if (Array.isArray(nano) && nano.length) {
+    l.questions.push(...nano);
+  }
 });
+K2_LESSONS.push(...K2_NEW_LESSONS);
 K2_BOSS_EXTRAS.push(...K2_BOSS_PLUS);
 
 module.exports = { K2_LESSONS, K2_BOSS_EXTRAS };

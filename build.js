@@ -12,6 +12,7 @@ const modules = {
   './curriculum_plus_k2': fs.readFileSync(path.join(__dirname, 'src/curriculum_plus_k2.js'), 'utf8'),
   './curriculum_plus_g1': fs.readFileSync(path.join(__dirname, 'src/curriculum_plus_g1.js'), 'utf8'),
   './curriculum_plus_g2': fs.readFileSync(path.join(__dirname, 'src/curriculum_plus_g2.js'), 'utf8'),
+  './curriculum_v14_islands': fs.readFileSync(path.join(__dirname, 'src/curriculum_v14_islands.js'), 'utf8'),
   './curriculum_k2': fs.readFileSync(path.join(__dirname, 'src/curriculum_k2.js'), 'utf8'),
   './curriculum_g1': fs.readFileSync(path.join(__dirname, 'src/curriculum_g1.js'), 'utf8'),
   './curriculum_g2': fs.readFileSync(path.join(__dirname, 'src/curriculum_g2.js'), 'utf8'),
@@ -31,13 +32,29 @@ const bossUri = toDataUri('src/assets/boss_dragon.jpg');
 const moleUri = toDataUri('src/assets/mole_pal.jpg');
 
 const lessonIds = [
-  'k2_L1', 'k2_L2', 'k2_L3', 'k2_L4', 'k2_L5', 'k2_L6', 'k2_L7', 'k2_L8',
-  'g1_L1', 'g1_L2', 'g1_L3', 'g1_L4', 'g1_L5', 'g1_L6', 'g1_L7',
-  'g2_L7', 'g2_L8', 'g2_L9', 'g2_L10', 'g2_L11', 'g2_L12',
+  'k2_L1', 'k2_L2', 'k2_L3', 'k2_L4', 'k2_L5', 'k2_L6', 'k2_L7', 'k2_L8', 'k2_L9', 'k2_L10',
+  'g1_L1', 'g1_L2', 'g1_L3', 'g1_L4', 'g1_L5', 'g1_L6', 'g1_L7', 'g1_L8', 'g1_L9',
+  'g2_L7', 'g2_L8', 'g2_L9', 'g2_L10', 'g2_L11', 'g2_L12', 'g2_L13', 'g2_L14',
 ];
 const lessonsArt = {};
 for (const lid of lessonIds) {
   lessonsArt[lid] = toDataUri(`src/assets/lessons/${lid}.webp`, 'image/webp');
+}
+
+const stageIds = ['word_bridge', 'magic_mirror', 'story_theater'];
+const stagesArt = {};
+for (const sid of stageIds) {
+  stagesArt[sid] = toDataUri(`src/assets/stages/${sid}.webp`, 'image/webp');
+}
+
+const petArtIds = [
+  'starcat', 'phoenix', 'sakurafox', 'dolphin',
+  'owl', 'alpaca', 'penguin', 'pegasus',
+  'jellyfish', 'mechatrex', 'polarbear', 'stardragon',
+];
+const petsArt = {};
+for (const pid of petArtIds) {
+  petsArt[pid] = toDataUri(`src/assets/pets/${pid}.webp`, 'image/webp');
 }
 
 // Official Taiwan Ministry of Education《國語注音符號手冊-開放部件》37 studio human recordings (CC BY 4.0)
@@ -73,7 +90,9 @@ jsBundle += `  window.__ART__ = {
     badge: ${JSON.stringify(badgeUri)},
     boss: ${JSON.stringify(bossUri)},
     mole: ${JSON.stringify(moleUri)},
-    lessons: ${JSON.stringify(lessonsArt)}
+    lessons: ${JSON.stringify(lessonsArt)},
+    stages: ${JSON.stringify(stagesArt)},
+    pets: ${JSON.stringify(petsArt)}
   };\n`;
 jsBundle += `  require('./app');\n})();\n`;
 

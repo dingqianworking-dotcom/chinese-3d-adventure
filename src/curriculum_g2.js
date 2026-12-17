@@ -758,29 +758,47 @@ const GRADE2_BOSS_EXTRAS = [
   },
 ];
 
-// 12 隻 3D 奇幻扭蛋守護神獸圖鑑
+// 24 隻 3D 奇幻扭蛋守護神獸圖鑑（含 12 隻 Nano Banana 專屬 3D 皮克斯新神獸）
 const PET_CATALOG = [
-  { id: 'shiba', name: '星際柴柴', icon: '🐶', rarity: '初始夥伴', color: '#f59e0b', desc: '永遠搖著尾巴幫你加油的太空小柴犬！' },
-  { id: 'unicorn', name: '彩虹泡泡獸', icon: '🦄', rarity: '稀有 ★', color: '#f472b6', desc: '頭頂閃亮金角，最愛吹出滿天七彩泡泡！' },
-  { id: 'koi', name: '黃金小錦鯉', icon: '🐠', rarity: '稀有 ★', color: '#fb7185', desc: '搖著大紅花尾巴，帶來考卷滿分好運氣！' },
-  { id: 'bunny', name: '音速跳跳兔', icon: '🐰', rarity: '稀有 ★', color: '#ec4899', desc: '耳朵超長超靈敏，絕不會傻傻去撞樹喔！' },
-  { id: 'sheep', name: '棉花糖小羊', icon: '🐑', rarity: '超稀有 ★★', color: '#38bdf8', desc: '住在雲端農場，全身像白白軟軟的棉花糖！' },
-  { id: 'deer', name: '金角梅花鹿', icon: '🦌', rarity: '超稀有 ★★', color: '#fb923c', desc: '既有漂亮金角又有飛毛腿的森林守護神！' },
-  { id: 'alien', name: '三眼外星寶', icon: '🛸', rarity: '超稀有 ★★', color: '#22c55e', desc: '開著閃亮飛碟來地球交朋友的宇宙小博士！' },
-  { id: 'panda', name: '幸福湯圓熊', icon: '🐼', rarity: '史詩 ★★★', color: '#8b5cf6', desc: '冬至最愛搓五顏六色甜湯圓的圓滾滾團子熊！' },
-  { id: 'lion', name: '勇氣小獅王', icon: '🦁', rarity: '史詩 ★★★', color: '#eab308', desc: '擁有太陽般金色鬃毛，給你滿滿考試勇氣！' },
-  { id: 'butterfly', name: '七彩精靈蝶', icon: '🦋', rarity: '史詩 ★★★', color: '#a855f7', desc: '從野外彩虹顏料裡誕生的大自然小精靈！' },
-  { id: 'dino', name: '皇冠小暴龍', icon: '👑', rarity: '傳說 ★★★★', color: '#10b981', desc: '戴著黃金皇冠、穿著隨身地毯鞋的呆萌恐龍王！' },
-  { id: 'dragon', name: '星光狀元龍', icon: '🐉', rarity: '神話 ★★★★★', color: '#ef4444', desc: '傳說中擊敗期末大魔王才會降臨的滿分神聖金龍！' },
+  { id: 'shiba', name: '星際柴柴', icon: '🐶', rarity: '初始夥伴', tier: 0, color: '#f59e0b', desc: '永遠搖著尾巴幫你加油的太空小柴犬！', cheer: '汪汪！今天也要一起拿滿分喔！' },
+  { id: 'unicorn', name: '彩虹泡泡獸', icon: '🦄', rarity: '稀有 ★', tier: 1, color: '#f472b6', desc: '頭頂閃亮金角，最愛吹出滿天七彩泡泡！', cheer: '呼～送你一顆幸運彩虹泡泡！' },
+  { id: 'koi', name: '黃金小錦鯉', icon: '🐠', rarity: '稀有 ★', tier: 1, color: '#fb7185', desc: '搖著大紅花尾巴，帶來考卷滿分好運氣！', cheer: '好運游過來囉，答題一定百發百中！' },
+  { id: 'bunny', name: '音速跳跳兔', icon: '🐰', rarity: '稀有 ★', tier: 1, color: '#ec4899', desc: '耳朵超長超靈敏，絕不會傻傻去撞樹喔！', cheer: '蹦蹦跳跳，我們一起衝向終點寶箱！' },
+  { id: 'alpaca', name: '雲朵魔導駝', icon: '🦙', rarity: '稀有 ★', tier: 1, color: '#34d399', desc: '披著彩虹圍巾、手持星光魔杖的軟綿綿雲朵羊駝！', cheer: '軟綿綿魔法啟動，題目全都變簡單！' },
+  { id: 'jellyfish', name: '珍珠水母靈', icon: '🪼', rarity: '稀有 ★', tier: 1, color: '#38bdf8', desc: '在深海散發珍珠光芒的透明星光小精靈！', cheer: '亮晶晶水母光環，幫你照亮每個國字！' },
+  { id: 'sheep', name: '棉花糖小羊', icon: '🐑', rarity: '超稀有 ★★', tier: 2, color: '#38bdf8', desc: '住在雲端農場，全身像白白軟軟的棉花糖！', cheer: '咩～慢慢想不要急，你一定答得出來！' },
+  { id: 'deer', name: '金角梅花鹿', icon: '🦌', rarity: '超稀有 ★★', tier: 2, color: '#fb923c', desc: '既有漂亮金角又有飛毛腿的森林守護神！', cheer: '森林微風陪伴你，勇往直前吧！' },
+  { id: 'alien', name: '三眼外星寶', icon: '🛸', rarity: '超稀有 ★★', tier: 2, color: '#22c55e', desc: '開著閃亮飛碟來地球交朋友的宇宙小博士！', cheer: '嗶嗶～偵測到超級學霸能量！' },
+  { id: 'starcat', name: '星雲獨角貓', icon: '🐱', rarity: '超稀有 ★★', tier: 2, color: '#a855f7', desc: '頭頂閃亮小金角、披著星空斗篷的魔法星雲小貓！', cheer: '喵嗚～星空魔法加持，連擊不停歇！' },
+  { id: 'dolphin', name: '水晶海豚王', icon: '🐬', rarity: '超稀有 ★★', tier: 2, color: '#06b6d4', desc: '戴著珍珠皇冠、會激起彩虹水花的海底小王子！', cheer: '噗通！一起乘風破浪拿三星！' },
+  { id: 'penguin', name: '星塵企鵝長', icon: '🐧', rarity: '超稀有 ★★', tier: 2, color: '#0284c7', desc: '戴著船長帽與望遠鏡、在極光冰宮探險的勇敢企鵝！', cheer: '報告船長！前方發現滿分大寶藏！' },
+  { id: 'panda', name: '幸福湯圓熊', icon: '🐼', rarity: '史詩 ★★★', tier: 3, color: '#8b5cf6', desc: '冬至最愛搓五顏六色甜湯圓的圓滾滾團子熊！', cheer: '吃顆甜甜湯圓，腦袋轉得像風火輪！' },
+  { id: 'lion', name: '勇氣小獅王', icon: '🦁', rarity: '史詩 ★★★', tier: 3, color: '#eab308', desc: '擁有太陽般金色鬃毛，給你滿滿考試勇氣！', cheer: '吼嗚！拿出勇氣，大魔王也沒在怕！' },
+  { id: 'butterfly', name: '七彩精靈蝶', icon: '🦋', rarity: '史詩 ★★★', tier: 3, color: '#a855f7', desc: '從野外彩虹顏料裡誕生的大自然小精靈！', cheer: '拍拍翅膀，把所有成語都變成彩虹！' },
+  { id: 'owl', name: '翡翠博士鴞', icon: '🦉', rarity: '史詩 ★★★', tier: 3, color: '#10b981', desc: '戴著金絲眼鏡、手持黃金羽毛筆的森林圖書館博士！', cheer: '咕咕～多讀一題，智慧就多一顆星！' },
+  { id: 'mechatrex', name: '黃金機甲龍', icon: '🤖', rarity: '史詩 ★★★', tier: 3, color: '#f59e0b', desc: '背著星光火箭推進器的黃金裝甲呆萌小暴龍！', cheer: '引擎啟動！朝著 100 分全速噴射！' },
+  { id: 'dino', name: '皇冠小暴龍', icon: '👑', rarity: '傳說 ★★★★', tier: 4, color: '#10b981', desc: '戴著黃金皇冠、穿著隨身地毯鞋的呆萌恐龍王！', cheer: '咚咚咚！國語王國的小國王來囉！' },
+  { id: 'phoenix', name: '彩虹鳳凰寶', icon: '🔥', rarity: '傳說 ★★★★', tier: 4, color: '#f97316', desc: '擁有七彩發光羽毛與黃金小皇冠的奇蹟鳳凰寶寶！', cheer: '七彩羽翼展開，好運連擊火力全開！' },
+  { id: 'sakurafox', name: '櫻花九尾狐', icon: '🦊', rarity: '傳說 ★★★★', tier: 4, color: '#f472b6', desc: '伴隨粉紅櫻花瓣飛舞、搖著蓬鬆九條尾巴的仙氣小狐！', cheer: '櫻花飄落～祝福你每個字都記得超牢！' },
+  { id: 'pegasus', name: '流光小飛馬', icon: '🪽', rarity: '傳說 ★★★★', tier: 4, color: '#818cf8', desc: '張開彩虹羽翼、與流星一起翱翔雲端的夢幻天馬！', cheer: '乘著流星飛翔，帶你直達最高星級！' },
+  { id: 'polarbear', name: '極光冰晶熊', icon: '🐻‍❄️', rarity: '傳說 ★★★★', tier: 4, color: '#38bdf8', desc: '頭戴雪花水晶冠、懷抱極光冰星的溫柔雪國守護熊！', cheer: '極光閃耀，冷靜思考就能輕鬆破關！' },
+  { id: 'dragon', name: '星光狀元龍', icon: '🐉', rarity: '神話 ★★★★★', tier: 5, color: '#ef4444', desc: '傳說中擊敗期末大魔王才會降臨的滿分神聖金龍！', cheer: '金龍降臨！你是無敵國語小狀元！' },
+  { id: 'stardragon', name: '幻彩星神麟', icon: '✨', rarity: '幻彩星神 ★★★★★★', tier: 6, color: '#ec4899', desc: '銀河最深處誕生的七彩水晶麒麟神獸，擁有全宇宙最高祝福！', cheer: '星河共鳴！幻彩星神守護你勇奪滿分！' },
 ];
 
 const { G2_LESSON_EXTRAS, G2_BOSS_PLUS } = require('./curriculum_plus_g2');
+const { G2_NEW_LESSONS, EXISTING_LESSON_NANO_EXTRAS } = require('./curriculum_v14_islands');
 GRADE2_LESSONS.forEach((l) => {
   const extras = G2_LESSON_EXTRAS[l.id];
   if (Array.isArray(extras) && extras.length) {
     l.questions.push(...extras);
   }
+  const nano = EXISTING_LESSON_NANO_EXTRAS[l.id];
+  if (Array.isArray(nano) && nano.length) {
+    l.questions.push(...nano);
+  }
 });
+GRADE2_LESSONS.push(...G2_NEW_LESSONS);
 GRADE2_BOSS_EXTRAS.push(...G2_BOSS_PLUS);
 
 module.exports = { GRADE2_LESSONS, GRADE2_BOSS_EXTRAS, PET_CATALOG };

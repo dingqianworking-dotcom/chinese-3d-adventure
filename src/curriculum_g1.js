@@ -901,12 +901,18 @@ const GRADE1_BOSS_EXTRAS = [
 ];
 
 const { G1_LESSON_EXTRAS, G1_BOSS_PLUS } = require('./curriculum_plus_g1');
+const { G1_NEW_LESSONS, EXISTING_LESSON_NANO_EXTRAS } = require('./curriculum_v14_islands');
 GRADE1_LESSONS.forEach((l) => {
   const extras = G1_LESSON_EXTRAS[l.id];
   if (Array.isArray(extras) && extras.length) {
     l.questions.push(...extras);
   }
+  const nano = EXISTING_LESSON_NANO_EXTRAS[l.id];
+  if (Array.isArray(nano) && nano.length) {
+    l.questions.push(...nano);
+  }
 });
+GRADE1_LESSONS.push(...G1_NEW_LESSONS);
 GRADE1_BOSS_EXTRAS.push(...G1_BOSS_PLUS);
 
 module.exports = { GRADE1_LESSONS, GRADE1_BOSS_EXTRAS };
