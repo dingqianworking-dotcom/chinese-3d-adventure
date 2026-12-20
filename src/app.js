@@ -30,6 +30,7 @@ const {
   getJudgeRuneSvg,
   getMysteryEggSvg,
   getK2WordIllustrationSvg,
+  getVisualQuestionCue,
   stripDisplayEmojis,
   getQuestionSkillMeta,
 } = require('./ui_icons');
@@ -60,7 +61,10 @@ const ACHIEVEMENTS = [
   { id: 'boss_slayer', name: '魔王大剋星', desc: '成功通過總複習大魔王挑戰', reward: 40 },
   { id: 'pet_collector', name: '神獸馴獸師', desc: '收集 4 隻以上守護神獸夥伴', reward: 30 },
   { id: 'pet_master_12', name: '神獸大收藏家', desc: '收集 12 隻以上守護神獸夥伴', reward: 60 },
+  { id: 'pet_legend_24', name: '星河神獸盟主', desc: '收集 24 隻以上守護神獸夥伴', reward: 80 },
   { id: 'nano_explorer', name: '奇幻舞台大師', desc: '體驗彩虹橋、魔鏡或小劇場互動關卡', reward: 30 },
+  { id: 'v15_stage_master', name: '奇幻四藝宗師', desc: '完成龍舟、天燈、星盤或怪獸料理新關卡', reward: 35 },
+  { id: 'ult_unleashed', name: '神獸必殺覺醒', desc: '在關卡中發動守護神獸超必殺技', reward: 30 },
 ];
 
 const PRAISE_BADGES = [
@@ -104,6 +108,8 @@ const LESSON_FX_CONFIG = {
   k2_L8: { action: '點亮識字神樹', cheer: '識字小狀元！', colors: ['#fb7185', '#fde047', '#4ade80'], focus: '韻母總合拼讀・幼小銜接核心字', floatUp: true },
   k2_L9: { action: '啟動彩虹蔬果車', cheer: '蔬果交通嘟嘟！', colors: ['#fb7185', '#facc15', '#4ade80'], focus: '生活繪本識字・蔬果交通大發現', floatUp: true },
   k2_L10: { action: '敲響彩虹音樂橋', cheer: '聲調真好聽！', colors: ['#f472b6', '#38bdf8', '#fde047'], focus: '四聲與輕聲專精・聲調辨音派對', floatUp: true },
+  k2_L11: { action: '開動雙拼火車', cheer: '雙拼火車出發！', colors: ['#38bdf8', '#fde047', '#f472b6'], focus: '結合韻 ㄧㄚ・ㄨㄚ・ㄩㄝ 與生活字', floatUp: true },
+  k2_L12: { action: '點亮四季彩虹', cheer: '天氣兒歌真好聽！', colors: ['#60a5fa', '#fde047', '#4ade80'], focus: '天氣自然字 風・雨・雲・電 與兒歌', floatUp: true },
   g1_L1: { action: '小船乘風破浪', cheer: '乘風破浪！', colors: ['#38bdf8', '#0ea5e9', '#fde047'], focus: '字音字形・彎彎的月兒與小船比喻', floatUp: false },
   g1_L2: { action: '綻放彩虹手印', cheer: '五彩手印！', colors: ['#fb7185', '#facc15', '#c084fc'], focus: '部首辨析・手印變花朵創意造句', floatUp: true },
   g1_L3: { action: '吹出七彩泡泡', cheer: '泡泡飛高高！', colors: ['#38bdf8', '#c084fc', '#f472b6'], focus: '前後鼻音・量詞與動態語詞運用', floatUp: true },
@@ -113,6 +119,8 @@ const LESSON_FX_CONFIG = {
   g1_L7: { action: '施放迎春煙火', cheer: '新年快樂！', colors: ['#ef4444', '#fde047', '#fb923c'], focus: '節慶吉祥話・過年習俗閱讀統整', floatUp: true },
   g1_L8: { action: '點亮天空摩天輪', cheer: '嘉年華開演！', colors: ['#f472b6', '#38bdf8', '#fde047'], focus: '統整活動・注音變調與量詞王國', floatUp: true },
   g1_L9: { action: '翻開櫻花童詩書', cheer: '童詩魔法書！', colors: ['#fb7185', '#c084fc', '#4ade80'], focus: '閱讀樂園・童詩想像與疊字魔法', floatUp: true },
+  g1_L10: { action: '召喚標點精靈', cheer: '標點完整句滿分！', colors: ['#818cf8', '#f472b6', '#fde047'], focus: '標點符號 ，。！？ 與完整句造句', floatUp: true },
+  g1_L11: { action: '點亮部首森林', cheer: '自然部首大發現！', colors: ['#34d399', '#fde047', '#38bdf8'], focus: '核心部首 木・氵・扌・口・艸 辨義', floatUp: true },
   g2_L7: { action: '小兔森林跳躍', cheer: '活力滿滿！', colors: ['#4ade80', '#fb923c', '#fde047'], focus: '寓言成語・守株待兔寓意推論', floatUp: false },
   g2_L8: { action: '閃耀森林金角', cheer: '金角閃閃發光！', colors: ['#fde047', '#38bdf8', '#4ade80'], focus: '多音字辨析・角色心情轉折理解', floatUp: true },
   g2_L9: { action: '點亮國王皇冠', cheer: '智慧金皇冠！', colors: ['#facc15', '#ef4444', '#38bdf8'], focus: '部首組字・故事因果邏輯判斷', floatUp: false },
@@ -121,6 +129,8 @@ const LESSON_FX_CONFIG = {
   g2_L12: { action: '點亮彩虹瀑布', cheer: '大自然真奇妙！', colors: ['#ef4444', '#fde047', '#38bdf8', '#4ade80'], focus: '譬喻與擬人修辭・自然觀察素養', floatUp: true },
   g2_L13: { action: '啟動鐘樓魔法陣', cheer: '多音標點全過關！', colors: ['#38bdf8', '#facc15', '#a855f7'], focus: '語文天地・多音字與標點魔法城', floatUp: true },
   g2_L14: { action: '拉開寓言紅布幕', cheer: '成語劇場開演！', colors: ['#ef4444', '#facc15', '#4ade80'], focus: '閱讀素養・成語寓言與配音劇場', floatUp: true },
+  g2_L15: { action: '綻放修辭水晶花', cheer: '譬喻擬人超生動！', colors: ['#f472b6', '#c084fc', '#38bdf8'], focus: '寫作修辭・譬喻擬人與排比工坊', floatUp: true },
+  g2_L16: { action: '點亮偵探放大鏡', cheer: '真相只有一個！', colors: ['#6366f1', '#fde047', '#38bdf8'], focus: '邏輯關聯詞・小小偵探閱讀破案', floatUp: true },
 };
 
 const K2_TYPE_TO_MODE = {
@@ -144,7 +154,8 @@ function assignArcadeModes(questions) {
     let mode = null;
     if (
       q.type === 'fill_blank' || q.type === 'sort_bucket' || q.type === 'link_pair' || q.type === 'char_morph' ||
-      q.type === 'word_bridge' || q.type === 'magic_mirror' || q.type === 'story_theater'
+      q.type === 'word_bridge' || q.type === 'magic_mirror' || q.type === 'story_theater' ||
+      q.type === 'dragon_boat' || q.type === 'sky_lantern' || q.type === 'treasure_compass' || q.type === 'monster_chef'
     ) {
       mode = q.type;
     } else if (K2_TYPE_TO_MODE[q.type]) {
@@ -239,12 +250,17 @@ class ChineseAdventureApp {
     this.fx = new FXEngine('fx-canvas');
     this.state = this.loadState();
     this.sound.autoRead = this.state.autoRead;
+    this.sound.gradeMode = this.state.grade || 'g1';
+    this.sound.slowSpeechOverride = this.state.slowVoice;
 
     this.view = 'hub'; // hub | study | custom_picker | play | victory | gacha | report
     this.activeLesson = null;
     this.hoverLesson = null;
     this.session = null;
     this.customSelectedIds = new Set();
+    this.gachaFilter = 'all';
+    this._ultCutInData = null;
+    this._ultCutInTimer = null;
     this._fxTimer = null;
     this._flowSeq = 0;
     this._autoAdvanceTimer = null;
@@ -409,6 +425,8 @@ class ChineseAdventureApp {
       stars: {},
       unlockedPets: ['shiba'],
       equippedPet: 'shiba',
+      petStars: { shiba: 1 },
+      gachaPity: 0,
       mistakes: {},
       bestCombo: 0,
       totalAnswered: 0,
@@ -422,6 +440,7 @@ class ChineseAdventureApp {
       dailyProgress: null,
       challengeMode: false,
       autoRead: true,
+      slowVoice: null, // null = auto slow for K2 (0.78x) & clear G1 (0.86x), true = force slow, false = normal
       showZhuyin: true,
     };
     try {
@@ -430,6 +449,12 @@ class ChineseAdventureApp {
       const parsed = JSON.parse(raw);
       const merged = { ...fallback, ...parsed };
       if (!['k2', 'g1', 'g2'].includes(merged.grade)) merged.grade = 'g1';
+      if (!merged.petStars || typeof merged.petStars !== 'object') merged.petStars = { shiba: 1 };
+      (merged.unlockedPets || []).forEach((pid) => {
+        if (!merged.petStars[pid]) merged.petStars[pid] = 1;
+      });
+      if (typeof merged.gachaPity !== 'number' || merged.gachaPity < 0) merged.gachaPity = 0;
+      if (merged.slowVoice !== true && merged.slowVoice !== false) merged.slowVoice = null;
       if (!merged.skillStats || typeof merged.skillStats !== 'object') merged.skillStats = {};
       if (!merged.recentQuestionIds || typeof merged.recentQuestionIds !== 'object') merged.recentQuestionIds = {};
       if (!merged.seenQuestionIds || typeof merged.seenQuestionIds !== 'object') merged.seenQuestionIds = {};
@@ -454,6 +479,37 @@ class ChineseAdventureApp {
     } catch (_) {
       return fallback;
     }
+  }
+
+  getQuestionGrade(q = null) {
+    const qid = (q && q.id) || '';
+    if (qid.startsWith('k2_')) return 'k2';
+    if (qid.startsWith('g1_')) return 'g1';
+    if (qid.startsWith('g2_')) return 'g2';
+    return this.state.grade || 'g1';
+  }
+
+  syncVoiceProfile(q = null) {
+    const effGrade = this.getQuestionGrade(q);
+    this.sound.gradeMode = effGrade;
+    this.sound.slowSpeechOverride = this.state.slowVoice;
+    return effGrade;
+  }
+
+  toggleSlowVoice() {
+    this.syncVoiceProfile(this.session && this.session.questions ? this.session.questions[this.session.index] : null);
+    const activeNow = this.sound.isSlowSpeechActive();
+    this.state.slowVoice = !activeNow;
+    this.sound.slowSpeechOverride = this.state.slowVoice;
+    this.sound.playPop();
+    this.saveState();
+    this.render();
+    this.sound.speak(this.state.slowVoice ? '已開啟慢速清楚導讀！' : '已切換為一般語速導讀！');
+  }
+
+  getPetStarRank(petId) {
+    if (!this.state.petStars) this.state.petStars = {};
+    return Math.max(1, Math.min(5, this.state.petStars[petId] || 1));
   }
 
   saveState() {
@@ -973,11 +1029,54 @@ class ChineseAdventureApp {
     if (q.type === 'story_theater') {
       q._theaterBusy = false;
     }
+    if (q.type === 'dragon_boat' && Array.isArray(q.steps)) {
+      q._boatStep = 0;
+      q._boatDone = [];
+      q._boatWrongs = 0;
+      q._rivalStep = 0;
+      q._boatOptions = q.steps.map((st) => shuffle(st.options || []));
+      q._boatMsg = '';
+      q._boatBusy = false;
+    }
+    if (q.type === 'sky_lantern' && Array.isArray(q.lanterns)) {
+      q._lanternItems = shuffle(q.lanterns.map((it, idx) => ({ ...it, uid: idx, lit: false })));
+      q._lanternRetries = 0;
+      q._lanternMsg = '';
+      q._lanternBusy = false;
+      q._lanternLaunched = false;
+    }
+    if (q.type === 'treasure_compass') {
+      q._ring1List = shuffle([...(q.ring1 || [])]);
+      q._ring2List = shuffle([...(q.ring2 || [])]);
+      q._r1Idx = 0;
+      q._r2Idx = 0;
+      if (q._ring1List[0] === q.ans1 && q._ring2List[0] === q.ans2 && q._ring2List.length > 1) {
+        q._r2Idx = 1;
+      }
+      q._lockR1 = false;
+      q._lockR2 = false;
+      q._compassRetries = 0;
+      q._compassMsg = '';
+      q._compassBusy = false;
+    }
+    if (q.type === 'monster_chef' && Array.isArray(q.ingredients)) {
+      q._chefPlates = shuffle(q.ingredients.map((it, idx) => ({ ...it, uid: idx, inWok: false, rejected: false })));
+      q._chefWok = [];
+      q._chefWrongs = 0;
+      q._chefMsg = '';
+      q._chefBusy = false;
+    }
+    q._ultUsed = false;
     return q;
   }
 
   launchSession(cfg) {
     this.clearAutoTimers();
+    this._ultCutInData = null;
+    if (this._ultCutInTimer) {
+      clearTimeout(this._ultCutInTimer);
+      this._ultCutInTimer = null;
+    }
     assignArcadeModes(cfg.questions || []);
     const targetSession = {
       ...cfg,
@@ -989,6 +1088,7 @@ class ChineseAdventureApp {
       earnedGems: 0,
       hintsLeft: 2,
       hintsUsed: 0,
+      ultCharge: cfg.isBoss ? 100 : 60,
       feedbackPaused: false,
       newlyUnlockedBadges: [],
       answered: false,
@@ -1010,6 +1110,7 @@ class ChineseAdventureApp {
     this.sound.playStageReady();
 
     const firstQ = targetSession.questions[0];
+    this.syncVoiceProfile(firstQ);
     const firstMeta = HERO_STAGE_META[(firstQ && firstQ._arcadeMode) || 'claw'] || HERO_STAGE_META.claw;
     const introPromise = this.state.autoRead
       ? this.sound.speak(`第 1 關，${firstMeta.readyTitle}`)
@@ -1037,13 +1138,272 @@ class ChineseAdventureApp {
     this.autoSpeakCurrent();
   }
 
+  // Complete, zero-spoiler guided voice narration for pre-readers (K2) & early readers (G1)
+  buildFullGuidedSpeech(q, s = this.session) {
+    if (!q) return '';
+    const effGrade = this.syncVoiceProfile(q);
+    const isGuided = effGrade === 'k2' || effGrade === 'g1' || this.sound.isSlowSpeechActive();
+    const clean = (txt) => stripDisplayEmojis(String(txt || '')).replace(/\s+/g, ' ').trim();
+
+    if (!isGuided) {
+      const g2Parts = [];
+      if (q.story) g2Parts.push(clean(q.story));
+      g2Parts.push(clean(q.tts || q.prompt));
+      if (q.type === 'word_bridge' && Array.isArray(q.steps)) {
+        const st = q.steps[Math.min(q._bridgeStep || 0, q.steps.length - 1)];
+        if (st) g2Parts.push(`第 ${(q._bridgeStep || 0) + 1} 塊橋板：${clean(st.clue)}`);
+      } else if (q.type === 'dragon_boat' && Array.isArray(q.steps)) {
+        const st = q.steps[Math.min(q._boatStep || 0, q.steps.length - 1)];
+        if (st) g2Parts.push(clean(st.tts || st.clue));
+      }
+      return g2Parts.filter(Boolean).join('。');
+    }
+
+    const parts = [];
+    if (q.story) {
+      parts.push(`先聽小故事：${clean(q.story)}`);
+    }
+
+    // Never leak the censored target sound in G1/G2 polyphone/sandhi bubble questions
+    if (q.type === 'bubble') {
+      parts.push(clean(q.tts || '請看畫面框起來的國字，選出正確的注音泡泡！'));
+      parts.push('請看框起來的字，點選正確的讀音泡泡喔！');
+      return parts.filter(Boolean).join(' ');
+    }
+
+    const promptText = clean(q.prompt);
+    const ttsText = clean(q.tts);
+    if (promptText && ttsText) {
+      if (ttsText.includes(promptText)) parts.push(ttsText);
+      else if (promptText.includes(ttsText)) parts.push(promptText);
+      else parts.push(`${promptText} ${ttsText}`);
+    } else {
+      parts.push(ttsText || promptText);
+    }
+
+    // Mode-specific complete guided narration so pre-readers understand every detail & choice
+    if (q.type === 'dragon_boat' && Array.isArray(q.steps)) {
+      const idx = Math.min(q._boatStep || 0, Math.max(0, q.steps.length - 1));
+      const st = q.steps[idx];
+      const opts = ((q._boatOptions && q._boatOptions[idx]) || (st && st.options) || []).map(clean);
+      if (st) {
+        parts.push(`現在是第 ${idx + 1} 槳：${clean(st.tts || st.clue).replace(/（\s*）/g, '什麼')}`);
+        if (opts.length) parts.push(`船槳選項有：${opts.join('、')}。`);
+      }
+    } else if (q.type === 'word_bridge' && Array.isArray(q.steps)) {
+      const idx = Math.min(q._bridgeStep || 0, Math.max(0, q.steps.length - 1));
+      const st = q.steps[idx];
+      const opts = ((q._bridgeOptions && q._bridgeOptions[idx]) || (st && st.options) || []).map(clean);
+      if (st) {
+        parts.push(`第 ${idx + 1} 塊彩虹橋板：${clean(st.clue).replace(/（\s*）/g, '空格')}`);
+        if (opts.length) parts.push(`可以選的橋板有：${opts.join('、')}。`);
+      }
+    } else if (q.type === 'sky_lantern' && Array.isArray(q._lanternItems)) {
+      if (q.ruleBadge) parts.push(`任務目標：${clean(q.ruleBadge)}。`);
+      parts.push(`畫面上的五盞天燈有：${q._lanternItems.map((it) => clean(it.tts || it.text)).join('、')}。把對的天燈點亮後，再按下面的施放按鈕喔！`);
+    } else if (q.type === 'treasure_compass') {
+      if (q.goalHint) parts.push(clean(q.goalHint));
+      const r1 = (q._ring1List || q.ring1 || []).map(clean);
+      const r2 = (q._ring2List || q.ring2 || []).map(clean);
+      parts.push(`內圈可以選：${r1.join('、')}；外圈可以選：${r2.join('、')}。選好後按下啟動星盤！`);
+    } else if (q.type === 'monster_chef' && Array.isArray(q._chefPlates)) {
+      if (q.recipeName) parts.push(`今天要做的是${clean(q.recipeName)}。`);
+      const avail = q._chefPlates.filter((p) => !p.inWok).map((p) => clean(p.tts || p.text));
+      if (avail.length) parts.push(`盤子裡的食材有：${avail.join('、')}。點對的食材就能丟進料理鍋喔！`);
+    } else if (q.type === 'story_theater') {
+      if (q.line) parts.push(`${clean(q.speaker || '主角')}說：${clean(q.line)}`);
+      if (q.sceneTask) parts.push(`請問：${clean(q.sceneTask)}`);
+      const opts = (q.shuffledOptions || q.options || []).map(clean);
+      if (opts.length) parts.push(`選項有：${opts.join('、')}。`);
+    } else if (q.type === 'magic_mirror') {
+      if (!q._mirrorRevealed) {
+        parts.push('先用手點魔鏡擦開雲霧，或是按吹霧魔法按鈕，看清楚線索再選答案喔！');
+      } else if (q.revealClue) {
+        parts.push(`魔鏡線索是：${clean(q.revealClue)}。`);
+      }
+      const opts = (q.shuffledOptions || q.options || []).map(clean);
+      const isPureZyOpts = opts.every((o) => /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(o));
+      if (opts.length && !isPureZyOpts) parts.push(`選項有：${opts.join('、')}。`);
+    } else if (q.type === 'fill_blank' && Array.isArray(q.segments)) {
+      const fullSent = q.segments.map((seg) => (seg === null ? '空格' : clean(seg))).join('');
+      const tileList = (q._tiles || []).filter((t) => !t.used).map((t) => clean(t.text));
+      parts.push(`完整句子是：${fullSent}`);
+      if (tileList.length) parts.push(`下面可以選的字塊有：${tileList.join('、')}。`);
+    } else if (q.type === 'sort_bucket' && Array.isArray(q.buckets)) {
+      const curItem = (q._sortQueue || [])[q._sortIdx || 0];
+      parts.push(`左邊寶箱是${clean(q.buckets[0] && q.buckets[0].label)}，右邊寶箱是${clean(q.buckets[1] && q.buckets[1].label)}。`);
+      if (curItem) {
+        parts.push(`現在第一張卡片是：${clean(curItem.tts || curItem.text || curItem.word)}，請點選它該放進哪一個寶箱！`);
+      }
+    } else if (q.type === 'link_pair' && Array.isArray(q._linkLeft)) {
+      const leftList = q._linkLeft.filter((n) => !n.matched).map((n) => clean(n.tts || n.text));
+      if (leftList.length) parts.push(`先點左邊一張卡，再點右邊配對的卡連起來！左邊有：${leftList.join('、')}。`);
+    } else if (q.type === 'char_morph' && Array.isArray(q.steps)) {
+      const idx = Math.min(q._morphStep || 0, Math.max(0, q.steps.length - 1));
+      const st = q.steps[idx];
+      const opts = ((q._morphOptions && q._morphOptions[idx]) || (st && st.options) || []).map(clean);
+      if (st) {
+        parts.push(`第 ${idx + 1} 變提示：${clean(st.clue)}。請從 ${opts.join('、')} 選出正確部件和 ${clean(st.base)} 合體！`);
+      }
+    } else if (q.type === 'train' && Array.isArray(q.poolCarriages)) {
+      const cars = q.poolCarriages.filter((c) => !c.used).map((c) => clean(c.text));
+      if (cars.length) parts.push(`請按照順序點選車廂掛上火車，車廂有：${cars.join('、')}。`);
+    } else if (q.type === 'typo') {
+      if (!q.caughtBug) {
+        parts.push('第一步：請先在上面的句子裡，點選寫錯的那一個字！');
+      } else {
+        const opts = (q.shuffledOptions || q.options || []).map(clean);
+        parts.push(`抓到錯字了！第二步：請從下面選出正確的國字印章：${opts.join('、')}。`);
+      }
+    } else if (q.type === 'judge') {
+      if (q.statement && !promptText.includes(clean(q.statement))) {
+        parts.push(`題目牌子寫著：${clean(q.statement)}。`);
+      }
+      parts.push('覺得對請按左邊綠色的圈，覺得不對請按右邊紅色的叉！');
+    } else if (q.type === 'alchemy' && q.basePart) {
+      if (q.wordHint) parts.push(`語詞提示有：${clean(q.wordHint)}。`);
+      const opts = (q.shuffledOptions || q.options || []).map(clean);
+      if (opts.length) parts.push(`選項有：${opts.join('、')}。`);
+    } else if (q.type === 'quiz' && Array.isArray(q.shuffledOptions)) {
+      const opts = q.shuffledOptions.map(clean);
+      if (opts.length) parts.push(`選項有：${opts.join('；')}。你也可以點每個選項旁邊的小喇叭聽聲音喔！`);
+    }
+
+    return parts.filter(Boolean).join(' ');
+  }
+
   autoSpeakCurrent() {
     if (!this.state.autoRead || !this.session || this.session.stageBuffer || this.session.finaleBuffer) return;
     const q = this.session.questions[this.session.index];
     if (q) {
       if (q.type === 'bubble') this.sound.playCensorBeep();
-      this.sound.speak(q.tts || q.prompt);
+      this.sound.speak(this.buildFullGuidedSpeech(q, this.session));
     }
+  }
+
+  triggerPetUltimate() {
+    const s = this.session;
+    if (!s || s.answered || s.stageBuffer || s.finaleBuffer) return;
+    const q = s.questions[s.index];
+    if (!q || q._ultUsed || (s.ultCharge || 0) < 100) return;
+
+    s.ultCharge = 0;
+    q._ultUsed = true;
+    const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
+    const starRank = this.getPetStarRank(currentPet.id);
+    const skillName = currentPet.skillName || '星河奇蹟守護光';
+
+    // Unlock ultimate achievement immediately
+    const newly = [];
+    this.unlockAchievement('ult_unleashed', newly);
+    if (newly.length > 0) {
+      if (!Array.isArray(s.newlyUnlockedBadges)) s.newlyUnlockedBadges = [];
+      newly.forEach((b) => {
+        s.newlyUnlockedBadges.push(b);
+        s.earnedCoins += b.reward;
+      });
+    }
+
+    // Apply superpower gameplay assistance tailored to every mode!
+    q._hintShown = true;
+    q._hintText = `【${skillName}】發動！本題過關金幣 2 倍，並已為你照亮關鍵線索！`;
+    if (q.type === 'dragon_boat' && Array.isArray(q.steps)) {
+      const st = q.steps[q._boatStep || 0];
+      if (st) q._hintBoatAns = st.answer;
+    } else if (q.type === 'sky_lantern' && Array.isArray(q._lanternItems)) {
+      let autoLit = 0;
+      q._lanternItems.forEach((it) => {
+        if (!it.correct) it.lit = false;
+        else if (!it.lit && autoLit < 2) {
+          it.lit = true;
+          autoLit++;
+        }
+      });
+      const rem = q._lanternItems.find((it) => it.correct && !it.lit);
+      q._hintLanternUid = rem ? rem.uid : null;
+    } else if (q.type === 'treasure_compass') {
+      const r1AnsIdx = (q._ring1List || []).indexOf(q.ans1);
+      if (r1AnsIdx >= 0) {
+        q._r1Idx = r1AnsIdx;
+        q._lockR1 = true;
+      }
+      q._hintCompassR2 = q.ans2;
+    } else if (q.type === 'monster_chef' && Array.isArray(q._chefPlates)) {
+      const nextRight = q._chefPlates.find((it) => it.correct && !it.inWok);
+      const totalRight = q._chefPlates.filter((it) => it.correct).length;
+      if (nextRight && (q._chefWok || []).length + 1 < totalRight) {
+        nextRight.inWok = true;
+        q._chefWok.push(nextRight);
+      }
+      const remRight = q._chefPlates.find((it) => it.correct && !it.inWok);
+      q._hintChefUid = remRight ? remRight.uid : null;
+    } else if (q.type === 'typo') {
+      if (!q.caughtBug && Array.isArray(q.chars)) {
+        q._hintCharRange = [q.wrongIndex, q.wrongIndex];
+      } else if (Array.isArray(q.shuffledOptions)) {
+        const wrongs = shuffle(q.shuffledOptions.filter((o) => o !== q.answer));
+        q._eliminatedOpts = wrongs.slice(0, Math.min(2, Math.max(1, wrongs.length - 1)));
+      }
+    } else if (q.type === 'fill_blank' && Array.isArray(q._blankSlots)) {
+      const nextEmpty = q._blankSlots.findIndex((sl) => !sl);
+      if (nextEmpty >= 0) q._hintTileText = q.answers[nextEmpty];
+    } else if (q.type === 'sort_bucket' && Array.isArray(q._sortQueue)) {
+      const curItem = q._sortQueue[q._sortIdx];
+      if (curItem) q._hintBucketId = curItem.bucket;
+    } else if (q.type === 'link_pair' && Array.isArray(q._linkLeft)) {
+      const unm = q._linkLeft.find((n) => !n.matched);
+      if (unm) q._hintPairId = unm.id;
+    } else if (q.type === 'char_morph' && Array.isArray(q.steps)) {
+      const st = q.steps[q._morphStep];
+      if (st) q._hintMorphAns = st.answer;
+    } else if (q.type === 'word_bridge' && Array.isArray(q.steps)) {
+      const st = q.steps[q._bridgeStep];
+      if (st) q._hintBridgeAns = st.answer;
+    } else if (q.type === 'magic_mirror') {
+      q._mirrorTiles = [false, false, false, false, false, false];
+      q._mirrorRevealed = true;
+      if (Array.isArray(q.shuffledOptions) && q.answer && q.shuffledOptions.length >= 3) {
+        const wrongs = shuffle(q.shuffledOptions.filter((o) => o !== q.answer));
+        q._eliminatedOpts = wrongs.slice(0, Math.min(2, q.shuffledOptions.length - 2));
+      }
+    } else if (q.type === 'train' && Array.isArray(q.answerOrder)) {
+      q._hintTrainText = q.answerOrder[q.hooked.length] || '';
+    } else if ((q.type === 'memory' || q.type === 'k2_match') && Array.isArray(q.memCards)) {
+      const unmCard = q.memCards.find((c) => !c.matched);
+      if (unmCard) q._hintPairId = unmCard.pairId;
+    } else if (Array.isArray(q.shuffledOptions) && q.answer && q.shuffledOptions.length >= 3) {
+      const wrongs = shuffle(q.shuffledOptions.filter((o) => o !== q.answer));
+      q._eliminatedOpts = wrongs.slice(0, Math.min(2, q.shuffledOptions.length - 2));
+    }
+
+    // Launch Flow-style Cinematic Cut-In + Meteor Shower + Screen Shake!
+    this._ultCutInData = {
+      petName: currentPet.name,
+      petImg: this.getPetArt(currentPet.id),
+      skillName,
+      element: currentPet.element || '星光',
+      starRank,
+      color: currentPet.color || '#f59e0b',
+    };
+    this.sound.playUltimateCutIn();
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.36;
+    this.fx.screenFlash('rgba(250, 204, 21, 0.42)', 0.42);
+    this.fx.meteorShower(16);
+    this.fx.confettiBurst(cx, cy, 48);
+    this.fx.screenShake(8);
+
+    if (this.state.autoRead) {
+      this.sound.speak(`${currentPet.name}發動超必殺技，${skillName}！本關金幣兩倍！`);
+    }
+    this.render();
+
+    if (this._ultCutInTimer) clearTimeout(this._ultCutInTimer);
+    this._ultCutInTimer = setTimeout(() => {
+      this._ultCutInData = null;
+      this._ultCutInTimer = null;
+      if (this.view === 'play') this.render();
+    }, 1380);
   }
 
   getHintText(q) {
@@ -1070,7 +1430,19 @@ class ChineseAdventureApp {
     q._hintText = this.getHintText(q);
 
     // Smart mechanic-specific visual scaffolding
-    if (q.type === 'typo') {
+    if (q.type === 'dragon_boat' && Array.isArray(q.steps)) {
+      const st = q.steps[q._boatStep || 0];
+      if (st) q._hintBoatAns = st.answer;
+    } else if (q.type === 'sky_lantern' && Array.isArray(q._lanternItems)) {
+      const rem = q._lanternItems.find((it) => it.correct && !it.lit);
+      if (rem) q._hintLanternUid = rem.uid;
+    } else if (q.type === 'treasure_compass') {
+      q._hintCompassR1 = q.ans1;
+      q._hintCompassR2 = q.ans2;
+    } else if (q.type === 'monster_chef' && Array.isArray(q._chefPlates)) {
+      const rem = q._chefPlates.find((it) => it.correct && !it.inWok);
+      if (rem) q._hintChefUid = rem.uid;
+    } else if (q.type === 'typo') {
       if (!q.caughtBug && Array.isArray(q.chars)) {
         q._hintCharRange = [Math.max(0, q.wrongIndex - 1), Math.min(q.chars.length - 1, q.wrongIndex + 1)];
       } else if (Array.isArray(q.shuffledOptions)) {
@@ -1139,8 +1511,12 @@ class ChineseAdventureApp {
     if (((mc.word_bridge || 0) + (mc.magic_mirror || 0) + (mc.story_theater || 0)) >= 1) {
       this.unlockAchievement('nano_explorer', newly);
     }
+    if (((mc.dragon_boat || 0) + (mc.sky_lantern || 0) + (mc.treasure_compass || 0) + (mc.monster_chef || 0)) >= 1) {
+      this.unlockAchievement('v15_stage_master', newly);
+    }
     if ((this.state.unlockedPets || []).length >= 4) this.unlockAchievement('pet_collector', newly);
     if ((this.state.unlockedPets || []).length >= 12) this.unlockAchievement('pet_master_12', newly);
+    if ((this.state.unlockedPets || []).length >= 24) this.unlockAchievement('pet_legend_24', newly);
     if (newly.length > 0) {
       if (!Array.isArray(s.newlyUnlockedBadges)) s.newlyUnlockedBadges = [];
       newly.forEach((b) => {
@@ -1173,7 +1549,15 @@ class ChineseAdventureApp {
       }
     }
 
-    if (isRight && q && ['fill_blank', 'sort_bucket', 'link_pair', 'char_morph', 'word_bridge', 'magic_mirror', 'story_theater'].includes(q.type)) {
+    if (
+      isRight &&
+      q &&
+      [
+        'fill_blank', 'sort_bucket', 'link_pair', 'char_morph',
+        'word_bridge', 'magic_mirror', 'story_theater',
+        'dragon_boat', 'sky_lantern', 'treasure_compass', 'monster_chef',
+      ].includes(q.type)
+    ) {
       if (!this.state.modeClears) this.state.modeClears = {};
       this.state.modeClears[q.type] = (this.state.modeClears[q.type] || 0) + 1;
     }
@@ -1184,6 +1568,7 @@ class ChineseAdventureApp {
     if (!s || s.answered) return;
     this.clearAutoTimers();
     const q = s.questions[s.index];
+    this.syncVoiceProfile(q);
     s.answered = true;
     s.isCorrect = isRight;
     s.pickedValue = pickedVal;
@@ -1199,6 +1584,9 @@ class ChineseAdventureApp {
       s.combo++;
       if (s.combo > s.maxCombo) s.maxCombo = s.combo;
       if (s.combo > this.state.bestCombo) this.state.bestCombo = s.combo;
+      if (!q._ultUsed) {
+        s.ultCharge = Math.min(100, (s.ultCharge || 0) + (s.combo >= 2 ? 55 : 45));
+      }
 
       const wasFever = this.world.fever;
       if (s.combo >= 3) {
@@ -1207,9 +1595,11 @@ class ChineseAdventureApp {
         if (!wasFever) this.sound.playFever();
       }
 
-      let gain = this.world.fever ? 24 : 12;
+      const petStar = this.getPetStarRank(this.state.equippedPet || 'shiba');
+      let gain = (this.world.fever ? 24 : 12) + Math.max(0, (petStar - 1) * 2);
       if (q._isCrownFinale) gain = Math.round(gain * 1.5);
       if (s.isChallengeMode) gain = Math.round(gain * 1.5);
+      if (q._ultUsed) gain = Math.round(gain * 2);
       this.state.coins += gain;
       s.earnedCoins += gain;
       this.bumpCoinChip();
@@ -1234,7 +1624,7 @@ class ChineseAdventureApp {
         : PRAISE_BADGES[(s.correctCount + s.index) % PRAISE_BADGES.length];
       this.showDopaminePopup({
         coinGain: gain,
-        isFever: this.world.fever,
+        isFever: this.world.fever || Boolean(q._ultUsed),
         chestStep,
         praise,
       });
@@ -1280,6 +1670,7 @@ class ChineseAdventureApp {
       }
     } else {
       s.combo = 0;
+      s.ultCharge = Math.min(100, (s.ultCharge || 0) + 25);
       this.world.fever = false;
       document.body.classList.remove('fever-active');
       this.sound.playWrong();
@@ -1295,13 +1686,18 @@ class ChineseAdventureApp {
         '_peekTimerSet', '_memFlippedIds', '_memLock',
         '_hintShown', '_hintText', '_eliminatedOpts', '_hintCharRange',
         '_hintTileText', '_hintBucketId', '_hintPairId', '_hintMorphAns', '_hintBridgeAns', '_hintTrainText',
+        '_hintBoatAns', '_hintLanternUid', '_hintCompassR1', '_hintCompassR2', '_hintChefUid',
         '_blankSlots', '_lockedSlots', '_tiles', '_activeSlot', '_fillRetries', '_fillMsg',
         '_sortQueue', '_sortIdx', '_bucketSorted', '_sortWrongs', '_sortMsg',
         '_linkLeft', '_linkRight', '_selLeft', '_selRight', '_linkMatched', '_linkWrongs', '_linkMsg', '_linkMismatchPair',
         '_morphStep', '_morphDone', '_morphWrongs', '_morphOptions', '_morphMsg', '_morphBusy', '_morphJustForged',
         '_bridgeStep', '_bridgeDone', '_bridgeWrongs', '_bridgeOptions', '_bridgeMsg', '_bridgeBusy',
         '_mirrorTiles', '_mirrorRevealed', '_mirrorBusy', '_theaterBusy',
-        '_isCrownFinale',
+        '_boatStep', '_boatDone', '_boatWrongs', '_rivalStep', '_boatOptions', '_boatMsg', '_boatBusy',
+        '_lanternItems', '_lanternRetries', '_lanternMsg', '_lanternBusy', '_lanternLaunched',
+        '_ring1List', '_ring2List', '_r1Idx', '_r2Idx', '_lockR1', '_lockR2', '_compassRetries', '_compassMsg', '_compassBusy',
+        '_chefPlates', '_chefWok', '_chefWrongs', '_chefMsg', '_chefBusy',
+        '_ultUsed', '_isCrownFinale',
       ].forEach((k) => { delete cleanCopy[k]; });
       this.state.mistakes[q.id] = cleanCopy;
 
@@ -1310,12 +1706,13 @@ class ChineseAdventureApp {
       }
     }
 
-    // Estimate visual bar duration cleanly while guaranteeing speech NEVER gets cut off!
+    // Estimate visual bar duration scaled to current speech rate while guaranteeing speech NEVER gets cut off!
     const estChars = bodyExplain ? bodyExplain.length + 6 : 8;
     const hasVoices = this.sound.hasRealTtsVoices();
     const minVisualMs = isRight ? 2100 : 3800;
+    const rateScale = 0.95 / Math.max(0.7, this.sound.getDefaultSpeechRate());
     const estTotalMs = (this.state.autoRead && hasVoices)
-      ? Math.max(minVisualMs + 850, estChars * 255 + 950)
+      ? Math.max(minVisualMs + 850, Math.round(estChars * 255 * rateScale) + 950)
       : minVisualMs + 200;
     s._autoAdvanceMs = estTotalMs;
 
@@ -1463,39 +1860,57 @@ class ChineseAdventureApp {
   }
 
   _drawOnePet(minTier = 0, forceNew = false) {
+    if (!this.state.petStars) this.state.petStars = { shiba: 1 };
+    this.state.gachaPity = (this.state.gachaPity || 0) + 1;
+    const hitPity = this.state.gachaPity >= 10;
+    const effMinTier = hitPity ? Math.max(minTier, 4) : minTier;
+
     const locked = PET_CATALOG.filter((p) => !this.state.unlockedPets.includes(p.id));
-    const eligibleLocked = locked.filter((p) => (p.tier || 0) >= minTier);
+    const eligibleLocked = locked.filter((p) => (p.tier || 0) >= effMinTier);
     let pool;
-    if (forceNew && locked.length > 0) {
-      pool = eligibleLocked.length > 0 ? eligibleLocked : locked;
-    } else if (eligibleLocked.length > 0) {
+    if ((forceNew || hitPity) && eligibleLocked.length > 0) {
       pool = eligibleLocked;
-    } else if (locked.length > 0 && Math.random() < 0.85) {
+    } else if (forceNew && locked.length > 0) {
       pool = locked;
+    } else if (eligibleLocked.length > 0 && Math.random() < 0.88) {
+      pool = eligibleLocked;
     } else {
-      const highTier = PET_CATALOG.filter((p) => (p.tier || 0) >= minTier);
+      const highTier = PET_CATALOG.filter((p) => (p.tier || 0) >= effMinTier);
       pool = highTier.length > 0 ? highTier : PET_CATALOG;
     }
     const won = pool[Math.floor(Math.random() * pool.length)];
+    if ((won.tier || 0) >= 4 || hitPity) {
+      this.state.gachaPity = 0;
+    }
+
     let isNew = false;
+    let starUp = false;
     if (!this.state.unlockedPets.includes(won.id)) {
       this.state.unlockedPets.push(won.id);
+      this.state.petStars[won.id] = 1;
       isNew = true;
     } else {
-      this.state.gems += 3;
+      const prevStar = this.getPetStarRank(won.id);
+      if (prevStar < 5) {
+        this.state.petStars[won.id] = prevStar + 1;
+        starUp = true;
+      }
+      this.state.gems += 2;
       this.state.coins += 15;
     }
-    return { ...won, isNew };
+    return { ...won, isNew, starUp, starRank: this.getPetStarRank(won.id) };
   }
 
   spinGacha(mode = 'single') {
     if (this.gachaRolling) return;
     if (mode === 'single' && this.state.coins < 50) return;
     if (mode === 'triple' && this.state.coins < 135) return;
+    if (mode === 'ten' && this.state.coins < 420) return;
     if (mode === 'gem_wish' && this.state.gems < 5) return;
 
     if (mode === 'single') this.state.coins -= 50;
     else if (mode === 'triple') this.state.coins -= 135;
+    else if (mode === 'ten') this.state.coins -= 420;
     else if (mode === 'gem_wish') this.state.gems -= 5;
 
     this.gachaRolling = true;
@@ -1508,11 +1923,16 @@ class ChineseAdventureApp {
     this.render();
 
     setTimeout(() => {
-      let results = [];
-      if (mode === 'triple') {
+      const results = [];
+      if (mode === 'ten') {
+        for (let i = 0; i < 7; i++) results.push(this._drawOnePet(0, false));
+        results.push(this._drawOnePet(2, false));
+        results.push(this._drawOnePet(3, false));
+        results.push(this._drawOnePet(4, true));
+      } else if (mode === 'triple') {
         results.push(this._drawOnePet(0, false));
         results.push(this._drawOnePet(1, false));
-        results.push(this._drawOnePet(2, true)); // 3rd pull guaranteed Super Rare+ & prefers new!
+        results.push(this._drawOnePet(2, true));
       } else if (mode === 'gem_wish') {
         results.push(this._drawOnePet(2, true));
       } else {
@@ -1521,6 +1941,7 @@ class ChineseAdventureApp {
 
       if (this.state.unlockedPets.length >= 4) this.unlockAchievement('pet_collector');
       if (this.state.unlockedPets.length >= 12) this.unlockAchievement('pet_master_12');
+      if (this.state.unlockedPets.length >= 24) this.unlockAchievement('pet_legend_24');
 
       const bestWon = [...results].sort((a, b) => (b.tier || 0) - (a.tier || 0))[0];
       this.state.equippedPet = bestWon.id;
@@ -1530,8 +1951,17 @@ class ChineseAdventureApp {
 
       const cx = window.innerWidth * 0.5;
       const cy = window.innerHeight * 0.34;
-      if ((bestWon.tier || 0) >= 4 || mode === 'triple') {
+      if (mode === 'ten' || (bestWon.tier || 0) >= 5) {
+        this.sound.playUltimateCutIn();
+        this.fx.screenFlash('rgba(250, 204, 21, 0.44)', 0.44);
+        this.fx.meteorShower(18);
+        this.fx.launchFirework(window.innerWidth * 0.22, window.innerHeight * 0.24);
+        this.fx.launchFirework(window.innerWidth * 0.50, window.innerHeight * 0.18);
+        this.fx.launchFirework(window.innerWidth * 0.78, window.innerHeight * 0.24);
+        this.fx.confettiBurst(cx, cy, 72);
+      } else if ((bestWon.tier || 0) >= 4 || mode === 'triple') {
         this.fx.screenFlash('rgba(250, 204, 21, 0.36)', 0.36);
+        this.fx.meteorShower(10);
         this.fx.launchFirework(window.innerWidth * 0.28, window.innerHeight * 0.25);
         this.fx.launchFirework(window.innerWidth * 0.72, window.innerHeight * 0.25);
         this.fx.confettiBurst(cx, cy, 56);
@@ -1541,7 +1971,10 @@ class ChineseAdventureApp {
       }
 
       if (this.state.autoRead) {
-        if (mode === 'triple') {
+        if (mode === 'ten') {
+          const newCount = results.filter((r) => r.isNew).length;
+          this.sound.speak(`哇！十連抽星河大爆發！最高轉出${bestWon.rarity}，${bestWon.name}！一共解鎖 ${newCount} 隻新神獸！`);
+        } else if (mode === 'triple') {
           this.sound.speak(`哇！三連抽大豐收！獲得 ${results.map((r) => r.name).join('、')}！`);
         } else {
           this.sound.speak(`哇！恭喜轉出${bestWon.rarity}守護神獸，${bestWon.name}！${bestWon.desc}`);
@@ -1710,6 +2143,10 @@ class ChineseAdventureApp {
   }
 
   render() {
+    const activeQ = (this.view === 'play' && this.session && this.session.questions)
+      ? this.session.questions[this.session.index]
+      : null;
+    this.syncVoiceProfile(activeQ);
     const isImmersiveGame = this.view === 'play' || this.view === 'victory';
     const wasImmersive = document.body.classList.contains('in-play');
     document.body.classList.toggle('in-play', isImmersiveGame);
@@ -2139,6 +2576,7 @@ class ChineseAdventureApp {
   renderGameTopHud(s, showSpeakBtn = true) {
     const stepNo = Math.min(s.questions.length, s.index + 1);
     const bossPct = Math.max(0, Math.round(this.world.bossHpRatio * 100));
+    const isSlow = this.sound.isSlowSpeechActive();
 
     return `
       <div class="game-stage-hud">
@@ -2156,7 +2594,10 @@ class ChineseAdventureApp {
           </div>
           <span class="game-hud-step-badge">第 ${stepNo} / ${s.questions.length} 關</span>
           ${showSpeakBtn ? `
-            <button type="button" id="btn-speak-now" class="game-hud-speak-btn ${this.sound.isSpeaking ? 'speaking-pulse' : ''}" title="再聽一次題目">
+            <button type="button" id="btn-speed-toggle" class="game-hud-speed-btn ${isSlow ? 'is-slow' : ''}" title="切換慢速清楚導讀／一般語速">
+              <span>${isSlow ? '慢速開' : '慢速'}</span>
+            </button>
+            <button type="button" id="btn-speak-now" class="game-hud-speak-btn ${this.sound.isSpeaking ? 'speaking-pulse' : ''}" title="把整題與選項完整唸一遍">
               ${iconSpeaker(true, 20)} <span>唸題</span>
             </button>
           ` : ''}
@@ -2181,16 +2622,62 @@ class ChineseAdventureApp {
       return;
     }
 
+    const effGrade = this.syncVoiceProfile(q);
+    const isK2 = effGrade === 'k2';
+    const isG1 = effGrade === 'g1';
+    const isSlow = this.sound.isSlowSpeechActive();
+    const showVisualGuide = isK2 || isG1 || isSlow;
+    const visualCue = showVisualGuide ? getVisualQuestionCue(q) : null;
+
     const mode = q._arcadeMode || 'claw';
     const meta = HERO_STAGE_META[mode] || HERO_STAGE_META.claw;
     const skillMeta = getQuestionSkillMeta(q);
     const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
     const petImg = this.getPetArt(currentPet.id);
+    const petStar = this.getPetStarRank(currentPet.id);
     const canHint = !s.answered && !q._hintShown && (s.hintsLeft || 0) > 0;
+    const ultPct = Math.max(0, Math.min(100, Math.round(s.ultCharge || 0)));
+    const canUlt = !s.answered && !q._ultUsed && ultPct >= 100;
+    const ultBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.ult_cutin) || '';
+    const cutIn = this._ultCutInData;
 
     deck.innerHTML = `
-      <div class="game-cabinet-shell" id="command-deck" style="--stage-accent:${meta.accent};">
+      <div class="game-cabinet-shell ${q._ultUsed ? 'is-ult-empowered' : ''}" id="command-deck" style="--stage-accent:${meta.accent};">
         ${this.renderGameTopHud(s, true)}
+
+        <div class="pet-ult-sidekick-bar ${canUlt ? 'is-ready' : ''} ${q._ultUsed ? 'is-active' : ''}">
+          <button type="button" class="sidekick-pet-chip" id="btn-sidekick-cheer" title="點點守護神獸聽加油！">
+            <img class="sidekick-pet-img" src="${petImg}" alt="${escapeHtml(currentPet.name)}" />
+            <div class="sidekick-pet-meta">
+              <span class="sidekick-pet-name">${escapeHtml(currentPet.name)} <em class="pet-star-tag">★${petStar}</em></span>
+              <span class="sidekick-energy-label">${q._ultUsed ? '超必殺守護中・本關金幣 2 倍！' : canUlt ? '能量滿格！可發動神獸超必殺！' : `神獸必殺集氣 ${ultPct}%`}</span>
+            </div>
+          </button>
+          <div class="sidekick-gauge-track" aria-hidden="true">
+            <div class="sidekick-gauge-fill ${canUlt || q._ultUsed ? 'is-full' : ''}" style="width:${q._ultUsed ? 100 : ultPct}%"></div>
+          </div>
+          ${canUlt ? `
+            <button type="button" id="btn-pet-ult" class="pet-ult-launch-btn">
+              ${iconLightningChallenge(16)} <span>發動【${escapeHtml(currentPet.skillName || '神獸超必殺')}】</span>
+            </button>
+          ` : q._ultUsed ? `
+            <span class="pet-ult-active-badge">${iconTrophyBadge(15)} <span>2x 金幣守護</span></span>
+          ` : ''}
+        </div>
+
+        ${cutIn ? `
+          <div class="ult-cutin-overlay" id="ult-cutin-overlay" style="${ultBg ? `background-image:url('${ultBg}')` : ''}">
+            <div class="ult-cutin-speedlines"></div>
+            <div class="ult-cutin-content">
+              <img class="ult-cutin-pet-img" src="${cutIn.petImg}" alt="${escapeHtml(cutIn.petName)}" />
+              <div class="ult-cutin-text">
+                <span class="ult-cutin-tag">${escapeHtml(cutIn.element)}屬性・★${cutIn.starRank} 守護神獸超必殺</span>
+                <div class="ult-cutin-skill">${escapeHtml(cutIn.skillName)}</div>
+                <div class="ult-cutin-sub">${escapeHtml(cutIn.petName)}幫你照亮線索 ＋ 本題過關金幣 2 倍！</div>
+              </div>
+            </div>
+          </div>
+        ` : ''}
 
         <div class="game-task-signboard">
           <div class="task-sign-top-bar">
@@ -2210,6 +2697,22 @@ class ChineseAdventureApp {
             ` : ''}
           </div>
           <h2 class="question-prompt">${this.fmtText(q.prompt, q)}</h2>
+          ${visualCue ? `
+            <div class="visual-voice-guide-bar" id="visual-voice-guide-bar">
+              <button type="button" class="visual-cue-pic-btn" id="btn-visual-cue-pic" title="點圖案聽完整題目導讀">
+                <span class="visual-cue-svg-wrap">${visualCue.svg}</span>
+              </button>
+              <div class="visual-cue-guide-body">
+                <div class="visual-cue-badges">
+                  <span class="visual-guide-speed-chip ${isSlow ? 'is-slow' : ''}">${isK2 ? '中班慢速清楚導讀' : (isSlow ? '慢速清楚導讀' : '小一完整題目導讀')}</span>
+                </div>
+                <div class="visual-cue-step-text">${this.fmtText(visualCue.stepGuide, q)}</div>
+              </div>
+              <button type="button" id="btn-read-full-guide" class="toy-btn sm sun visual-guide-speak-btn">
+                ${iconSpeaker(true, 17)} <span>把題目唸完</span>
+              </button>
+            </div>
+          ` : ''}
           ${q._hintShown && q._hintText ? `
             <div class="pet-hint-bubble" id="pet-hint-bubble">
               <img class="pet-hint-avatar" src="${petImg}" alt="" />
@@ -2233,20 +2736,29 @@ class ChineseAdventureApp {
     `;
 
     document.getElementById('btn-play-exit').onclick = () => this.goHub();
+    const speedBtn = document.getElementById('btn-speed-toggle');
+    if (speedBtn) speedBtn.onclick = () => this.toggleSlowVoice();
     const hintBtn = document.getElementById('btn-pet-hint');
     if (hintBtn && canHint) hintBtn.onclick = () => this.usePetHint();
+    const ultBtn = document.getElementById('btn-pet-ult');
+    if (ultBtn && canUlt) ultBtn.onclick = () => this.triggerPetUltimate();
+    const sidekickBtn = document.getElementById('btn-sidekick-cheer');
+    if (sidekickBtn) sidekickBtn.onclick = () => this.petCheerInteract(currentPet.id, sidekickBtn);
+
+    const speakFull = () => {
+      if (q.type === 'bubble') this.sound.playCensorBeep();
+      this.sound.speak(this.buildFullGuidedSpeech(q, s));
+    };
     const speakBtn = document.getElementById('btn-speak-now');
-    if (speakBtn) {
-      speakBtn.onclick = () => {
-        if (q.type === 'bubble') this.sound.playCensorBeep();
-        this.sound.speak(q.tts || q.prompt);
-      };
-    }
+    if (speakBtn) speakBtn.onclick = speakFull;
+    const fullGuideBtn = document.getElementById('btn-read-full-guide');
+    if (fullGuideBtn) fullGuideBtn.onclick = speakFull;
+    const cuePicBtn = document.getElementById('btn-visual-cue-pic');
+    if (cuePicBtn) cuePicBtn.onclick = speakFull;
     const storyBtn = document.getElementById('btn-read-story');
     if (storyBtn) storyBtn.onclick = () => this.sound.speak(q.story);
 
     const arena = document.getElementById('interactive-arena');
-    const isK2 = Boolean(q.id && q.id.startsWith('k2_'));
 
     if (mode === 'fill_blank') {
       this.renderFillBlankMode(arena, q, s);
@@ -2262,6 +2774,14 @@ class ChineseAdventureApp {
       this.renderMagicMirrorMode(arena, q, s);
     } else if (mode === 'story_theater') {
       this.renderStoryTheaterMode(arena, q, s);
+    } else if (mode === 'dragon_boat') {
+      this.renderDragonBoatMode(arena, q, s);
+    } else if (mode === 'sky_lantern') {
+      this.renderSkyLanternMode(arena, q, s);
+    } else if (mode === 'treasure_compass') {
+      this.renderTreasureCompassMode(arena, q, s);
+    } else if (mode === 'monster_chef') {
+      this.renderMonsterChefMode(arena, q, s);
     } else if (mode === 'dart') {
       if (isK2) this.renderK2SoundMode(arena, q, s, true);
       else this.renderDartMode(arena, q, s);
@@ -2635,7 +3155,7 @@ class ChineseAdventureApp {
     } else if (q.optZhuyin && q.optZhuyin[opt]) {
       bodyHtml = renderCharWithZhuyin(cleanOpt, q.optZhuyin[opt], 'k2ruby');
       allowSpeakChip = true;
-    } else if (isK2) {
+    } else if (isK2 && Array.from(cleanOpt).length <= 1) {
       bodyHtml = `<span class="arcade-k2-pure-hanzi">${escapeHtml(cleanOpt)}</span>`;
       allowSpeakChip = false;
     } else {
@@ -3520,19 +4040,36 @@ class ChineseAdventureApp {
     }
 
     if (!s.answered) {
+      const effG = this.getQuestionGrade(q);
+      const showCarSpk = effG === 'k2' || effG === 'g1' || this.sound.isSlowSpeechActive();
       q.poolCarriages.forEach((car, idx) => {
         if (car.used) return;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'toy-btn primary train-pool-car-btn';
         btn.dataset.optIdx = idx;
-        btn.innerHTML = `${getTrainCarBadgeSvg()} <span>${this.fmtText(car.text, q)}</span>`;
+        btn.innerHTML = `
+          ${getTrainCarBadgeSvg()}
+          <span>${this.fmtText(car.text, q)}</span>
+          ${showCarSpk ? `<span class="opt-speak-chip" title="聽這節車廂">${iconSpeaker(true, 15)}</span>` : ''}
+        `;
+        const spk = btn.querySelector('.opt-speak-chip');
+        if (spk) {
+          spk.onclick = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            this.sound.speak(car.text);
+          };
+        }
         btn.onclick = () => {
           if (q._trainBusy) return;
           car.used = true;
           q.hooked.push(car);
           q.trainRetryMsg = '';
           this.sound.playHook();
+          if (this.state.autoRead && q.hooked.length < q.answerOrder.length) {
+            this.sound.speak(car.text);
+          }
           if (q.hooked.length === q.answerOrder.length) {
             const ok = q.hooked.map((c) => c.text).join('|') === q.answerOrder.join('|');
             if (ok) {
@@ -3976,7 +4513,8 @@ class ChineseAdventureApp {
 
     const tray = document.getElementById('fill-tiles-tray');
     const wandRig = document.getElementById('wand-hero-rig');
-    const isK2 = Boolean(q.id && q.id.startsWith('k2_'));
+    const effG = this.getQuestionGrade(q);
+    const showTileSpk = effG === 'k2' || effG === 'g1' || Boolean(q.optZhuyin);
 
     tiles.forEach((tile, tIdx) => {
       const btn = document.createElement('button');
@@ -3990,7 +4528,7 @@ class ChineseAdventureApp {
       const tokenHtml = this.renderFillToken(tile.text, q);
       btn.innerHTML = `
         <span>${tokenHtml}</span>
-        ${isK2 || q.optZhuyin ? `<span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 15)}</span>` : ''}
+        ${showTileSpk ? `<span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 15)}</span>` : ''}
       `;
       const spk = btn.querySelector('.opt-speak-chip');
       if (spk) {
@@ -4459,9 +4997,11 @@ class ChineseAdventureApp {
         btn.classList.add('hint-glow-target');
       }
       const isPureZy = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(opt);
+      const effG = this.getQuestionGrade(q);
+      const showMorphSpk = isK2Morph || effG === 'k2' || effG === 'g1';
       btn.innerHTML = `
         <span>${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : escapeHtml(opt)}</span>
-        ${isK2Morph ? `<span class="opt-speak-chip" title="聽注音">${iconSpeaker(true, 15)}</span>` : ''}
+        ${showMorphSpk ? `<span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 15)}</span>` : ''}
       `;
       const spk = btn.querySelector('.opt-speak-chip');
       if (spk) {
@@ -4483,8 +5023,14 @@ class ChineseAdventureApp {
           this.sound.playPairMatch();
           this.fx.shockwave(r.left + r.width / 2, r.top + r.height / 2, '#f59e0b', 110);
           this.fx.confettiBurst(r.left + r.width / 2, r.top + r.height / 2, 32);
+          const nextSt = steps[curIdx + 1];
           if (this.state.autoRead) {
-            this.sound.speak(step.tts || `變出${step.result}！`);
+            const forgedLine = step.tts || `變出${step.result}！`;
+            if (nextSt && (effG === 'k2' || effG === 'g1' || this.sound.isSlowSpeechActive())) {
+              this.sound.speak(`${forgedLine} 下一變：${stripDisplayEmojis(nextSt.clue)}`);
+            } else {
+              this.sound.speak(forgedLine);
+            }
           }
           this.render();
           setTimeout(() => {
@@ -4525,6 +5071,8 @@ class ChineseAdventureApp {
     const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
     const petImg = this.getPetArt(currentPet.id);
     const petStepPos = s.answered ? steps.length + 1 : doneList.length; // 0=start, 1..3=planks, 4=chest
+    const effG = this.getQuestionGrade(q);
+    const showPlankSpk = effG === 'k2' || effG === 'g1' || this.sound.isSlowSpeechActive();
 
     const planksHtml = steps.map((st, idx) => {
       const isDone = idx < doneList.length || s.answered;
@@ -4582,7 +5130,18 @@ class ChineseAdventureApp {
         btn.classList.add('hint-glow-target');
       }
       const isPureZy = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(stripDisplayEmojis(opt));
-      btn.innerHTML = `<span class="bridge-opt-text">${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : this.fmtText(opt, q)}</span>`;
+      btn.innerHTML = `
+        <span class="bridge-opt-text">${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : this.fmtText(opt, q)}</span>
+        ${showPlankSpk ? `<span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 15)}</span>` : ''}
+      `;
+      const spk = btn.querySelector('.opt-speak-chip');
+      if (spk) {
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.sound.speak(opt);
+        };
+      }
       btn.onclick = () => {
         if (s.answered || q._bridgeBusy) return;
         const r = btn.getBoundingClientRect();
@@ -4592,8 +5151,15 @@ class ChineseAdventureApp {
           this.sound.playPairMatch();
           this.fx.magicDustBurst(r.left + r.width / 2, r.top + r.height / 2, 22);
           this.fx.shockwave(r.left + r.width / 2, r.top + r.height / 2, '#38bdf8', 95);
+          const nextSt = steps[curIdx + 1];
+          const nextOpts = (q._bridgeOptions && q._bridgeOptions[curIdx + 1]) || (nextSt && nextSt.options) || [];
           if (this.state.autoRead) {
-            this.sound.speak(step.tts || opt);
+            const okWord = step.tts || opt;
+            if (nextSt && showPlankSpk) {
+              this.sound.speak(`${okWord}！下一塊橋板：${stripDisplayEmojis(nextSt.clue).replace(/（\s*）/g, '空格')}。選項有：${nextOpts.join('、')}。`);
+            } else {
+              this.sound.speak(okWord);
+            }
           }
           doneList.push(step);
           if (curIdx + 1 >= steps.length) {
@@ -4615,6 +5181,7 @@ class ChineseAdventureApp {
           q._bridgeWrongs = (q._bridgeWrongs || 0) + 1;
           this.sound.playWrong();
           q._bridgeMsg = '這塊橋板不太合喔！再看看提示，換一塊彩虹橋板試試！';
+          if (this.state.autoRead) this.sound.speak('換另一塊橋板試試看喔！');
           this.render();
         }
       };
@@ -4823,6 +5390,568 @@ class ChineseAdventureApp {
     });
   }
 
+  renderDragonBoatMode(arena, q, s) {
+    const steps = q.steps || [];
+    const curIdx = Math.min(q._boatStep || 0, Math.max(0, steps.length - 1));
+    const doneList = q._boatDone || [];
+    const step = steps[curIdx];
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.dragon_boat) || '';
+    const currentPet = PET_CATALOG.find((p) => p.id === this.state.equippedPet) || PET_CATALOG[0];
+    const petImg = this.getPetArt(currentPet.id);
+    const effG = this.getQuestionGrade(q);
+    const showSpk = effG === 'k2' || effG === 'g1' || this.sound.isSlowSpeechActive();
+
+    const playerPct = s.answered
+      ? 86
+      : Math.min(84, 8 + Math.round((doneList.length / Math.max(1, steps.length)) * 76));
+    const rivalPct = s.answered
+      ? (s.isCorrect ? 58 : 82)
+      : Math.min(76, 10 + curIdx * 18 + Math.min(2, q._rivalStep || 0) * 10);
+
+    arena.innerHTML = `
+      <div class="nano-stage-card dragon-boat-stage">
+        <div class="dragon-boat-viewport" id="dragon-boat-viewport" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          <div class="dragon-wave-flow"></div>
+          <div class="dragon-race-header">
+            <span class="bridge-progress-chip">龍舟奪標進度：第 ${Math.min(doneList.length + (s.answered ? 0 : 1), steps.length)} / ${steps.length} 槳</span>
+          </div>
+          <div class="dragon-river-lanes">
+            <div class="dragon-lane rival-lane">
+              <div class="dragon-vessel is-rival" style="left:${rivalPct}%;">
+                <span class="vessel-tag">對手龍舟</span>
+                <svg viewBox="0 0 84 34" class="vessel-hull-svg" aria-hidden="true">
+                  <path d="M6 18 Q42 32 78 14 L70 28 L14 28 Z" fill="#6366f1" stroke="#e0e7ff" stroke-width="2.2"/>
+                  <circle cx="72" cy="13" r="6" fill="#a855f7" stroke="#fff" stroke-width="1.8"/>
+                </svg>
+              </div>
+            </div>
+            <div class="dragon-lane player-lane">
+              <div class="dragon-vessel is-player ${s.answered && s.isCorrect ? 'is-champion' : ''}" id="player-dragon-boat" style="left:${playerPct}%;">
+                <img class="vessel-captain-img" src="${petImg}" alt="" />
+                <svg viewBox="0 0 96 38" class="vessel-hull-svg" aria-hidden="true">
+                  <path d="M6 20 Q48 35 88 14 L78 31 L16 31 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/>
+                  <path d="M22 23 L74 23" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="84" cy="13" r="7" fill="#ef4444" stroke="#fde047" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <div class="dragon-finish-buoy ${s.answered && s.isCorrect ? 'is-captured' : ''}">
+                ${iconTrophyBadge(24)}
+                <span>奪標旗</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${q._boatMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._boatMsg)}</div>` : ''}
+        ${!s.answered && step ? `
+          <div class="bridge-clue-box dragon-clue-box">
+            <div class="dragon-clue-head">
+              <span class="bridge-step-tag">第 ${curIdx + 1} 槳衝刺指令</span>
+              <button type="button" id="btn-boat-clue-speak" class="toy-btn sm sun">
+                ${iconSpeaker(true, 15)} <span>聽這槳題目</span>
+              </button>
+            </div>
+            <div class="bridge-clue-text">${this.fmtText(step.clue, q)}</div>
+          </div>
+          <div class="bridge-options-row dragon-paddles-row" id="boat-opts-row"></div>
+        ` : `
+          <div class="bridge-clue-box is-complete">
+            <div class="bridge-clue-text">咚咚鏘！${escapeHtml(currentPet.name)}率領黃金龍舟成功奪下冠軍錦旗！</div>
+          </div>
+        `}
+      </div>
+    `;
+
+    if (s.answered || !step) return;
+    const stepOpts = (q._boatOptions && q._boatOptions[curIdx]) || step.options || [];
+    const clueSpkBtn = document.getElementById('btn-boat-clue-speak');
+    if (clueSpkBtn) {
+      clueSpkBtn.onclick = () => {
+        this.sound.playPop();
+        this.sound.speak(`${step.tts || step.clue}。船槳選項有：${stepOpts.join('、')}。`);
+      };
+    }
+
+    const optsRow = document.getElementById('boat-opts-row');
+    stepOpts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bridge-plank-btn dragon-paddle-btn';
+      btn.dataset.optIdx = idx;
+      if (q._hintShown && q._hintBoatAns === opt) {
+        btn.classList.add('hint-glow-target');
+      }
+      const isPureZy = /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(stripDisplayEmojis(opt));
+      btn.innerHTML = `
+        <span class="bridge-opt-text">${isPureZy ? renderVerticalZhuyin(opt, 'bubble') : this.fmtText(opt, q)}</span>
+        ${showSpk ? `<span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 15)}</span>` : ''}
+      `;
+      const spk = btn.querySelector('.opt-speak-chip');
+      if (spk) {
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.sound.speak(opt);
+        };
+      }
+      btn.onclick = () => {
+        if (s.answered || q._boatBusy) return;
+        const boatEl = document.getElementById('player-dragon-boat');
+        const br = boatEl ? boatEl.getBoundingClientRect() : btn.getBoundingClientRect();
+        if (opt === step.answer) {
+          q._boatBusy = true;
+          q._boatMsg = '';
+          this.sound.playDrumPaddle();
+          this.fx.waterSplashBurst(br.left + br.width * 0.5, br.top + br.height * 0.7, 24);
+          this.fx.shockwave(br.left + br.width * 0.5, br.top + br.height * 0.5, '#38bdf8', 100);
+          doneList.push(step);
+          const nextSt = steps[curIdx + 1];
+          const nextOpts = (q._boatOptions && q._boatOptions[curIdx + 1]) || (nextSt && nextSt.options) || [];
+          if (this.state.autoRead) {
+            if (nextSt && showSpk) {
+              this.sound.speak(`${opt}！划得好！下一槳：${stripDisplayEmojis(nextSt.tts || nextSt.clue)}。選項有：${nextOpts.join('、')}。`);
+            } else if (nextSt) {
+              this.sound.speak(`${opt}！下一槳：${stripDisplayEmojis(nextSt.clue)}`);
+            } else {
+              this.sound.speak(`${opt}！衝破終點奪標成功！`);
+            }
+          }
+          if (curIdx + 1 >= steps.length) {
+            this.fx.launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.24);
+            this.render();
+            setTimeout(() => {
+              q._boatBusy = false;
+              this.handleAnswer((q._boatWrongs || 0) <= 1, steps.map((x) => x.answer).join('→'));
+            }, 460);
+          } else {
+            q._boatStep = curIdx + 1;
+            if (q._hintShown && steps[q._boatStep]) {
+              q._hintBoatAns = steps[q._boatStep].answer;
+            }
+            this.render();
+            setTimeout(() => { q._boatBusy = false; }, 220);
+          }
+        } else {
+          q._boatWrongs = (q._boatWrongs || 0) + 1;
+          q._rivalStep = (q._rivalStep || 0) + 1;
+          this.sound.playWrong();
+          q._boatMsg = '水花濺歪囉！再聽一次線索，換一支船槳全力衝刺！';
+          if (this.state.autoRead) this.sound.speak('換另一支船槳試試看喔！');
+          this.render();
+        }
+      };
+      optsRow.appendChild(btn);
+    });
+  }
+
+  renderSkyLanternMode(arena, q, s) {
+    const items = q._lanternItems || [];
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.sky_lantern) || '';
+    const litCount = items.filter((it) => it.lit).length;
+    const launched = Boolean(s.answered || q._lanternLaunched);
+
+    arena.innerHTML = `
+      <div class="nano-stage-card sky-lantern-stage">
+        <div class="sky-lantern-viewport ${launched ? 'is-launched' : ''}" id="sky-lantern-viewport" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          <div class="lantern-top-hud">
+            <span class="lantern-rule-pill">${this.fmtText(q.ruleBadge || '點亮所有正確的天燈', q)}</span>
+            <span class="bridge-progress-chip">已點亮：${litCount} 盞</span>
+          </div>
+          <div class="sky-lanterns-constellation" id="sky-lanterns-grid"></div>
+        </div>
+        ${q._lanternMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._lanternMsg)}</div>` : ''}
+        ${!s.answered ? `
+          <div class="lantern-launch-bar">
+            <button type="button" id="btn-launch-lanterns" class="toy-btn sun lantern-launch-cta" ${litCount === 0 || q._lanternBusy ? 'disabled' : ''}>
+              <span>施放祈願天燈升空！（已點亮 ${litCount} 盞）</span>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const grid = document.getElementById('sky-lanterns-grid');
+    items.forEach((it, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isLit = s.answered ? Boolean(it.correct) : Boolean(it.lit);
+      btn.className = `sky-lantern-btn ${isLit ? 'is-lit' : ''} ${launched && isLit ? 'is-rising' : ''}`;
+      btn.style.setProperty('--bob-delay', `${(idx * 0.35).toFixed(2)}s`);
+      btn.dataset.lanternIdx = idx;
+      if (q._hintShown && !s.answered && q._hintLanternUid === it.uid && !it.lit) {
+        btn.classList.add('hint-glow-target');
+      }
+      if (s.answered) {
+        if (it.correct) btn.classList.add('correct-pick');
+        else if (it.lit) btn.classList.add('wrong-pick');
+      }
+      btn.innerHTML = `
+        <span class="lantern-cap-svg" aria-hidden="true"></span>
+        <span class="lantern-body-text">${this.fmtText(it.text, q)}</span>
+        <span class="lantern-flame-core" aria-hidden="true"></span>
+        <span class="opt-speak-chip" title="聽這盞天燈">${iconSpeaker(true, 15)}</span>
+      `;
+      const spk = btn.querySelector('.opt-speak-chip');
+      if (spk) {
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.sound.speak(it.tts || it.text);
+        };
+      }
+      btn.onclick = () => {
+        if (s.answered || q._lanternBusy) return;
+        it.lit = !it.lit;
+        q._lanternMsg = '';
+        const r = btn.getBoundingClientRect();
+        if (it.lit) {
+          this.sound.playLanternIgnite();
+          this.fx.emberRiseBurst(r.left + r.width / 2, r.top + r.height / 2, 18);
+          if (this.state.autoRead) this.sound.speak(it.tts || it.text);
+        } else {
+          this.sound.playTap();
+        }
+        this.render();
+      };
+      grid.appendChild(btn);
+    });
+
+    const launchBtn = document.getElementById('btn-launch-lanterns');
+    if (launchBtn && !s.answered) {
+      launchBtn.onclick = () => {
+        if (s.answered || q._lanternBusy || litCount === 0) return;
+        const allMatch = items.every((it) => Boolean(it.lit) === Boolean(it.correct));
+        const vp = document.getElementById('sky-lantern-viewport');
+        const vr = vp ? vp.getBoundingClientRect() : launchBtn.getBoundingClientRect();
+
+        if (allMatch) {
+          q._lanternBusy = true;
+          q._lanternLaunched = true;
+          q._lanternMsg = '';
+          this.sound.playChest();
+          this.fx.emberRiseBurst(vr.left + vr.width * 0.5, vr.top + vr.height * 0.6, 32);
+          this.fx.launchFirework(window.innerWidth * 0.32, window.innerHeight * 0.24);
+          this.fx.launchFirework(window.innerWidth * 0.68, window.innerHeight * 0.24);
+          this.render();
+          setTimeout(() => {
+            q._lanternBusy = false;
+            this.handleAnswer(true, items.filter((x) => x.lit).map((x) => x.text).join('、'));
+          }, 520);
+        } else if ((q._lanternRetries || 0) < 1) {
+          q._lanternRetries = (q._lanternRetries || 0) + 1;
+          let keptRight = 0;
+          items.forEach((it) => {
+            if (it.lit && !it.correct) it.lit = false;
+            else if (it.lit && it.correct) keptRight++;
+          });
+          const totalRight = items.filter((x) => x.correct).length;
+          this.sound.playWrong();
+          q._lanternMsg = keptRight > 0
+            ? `已幫你保留 ${keptRight} 盞點對的天燈！總共有 ${totalRight} 盞正確天燈，找找看還少哪一盞！`
+            : `點錯天燈囉！總共有 ${totalRight} 盞符合條件的天燈，聽聽聲音再點亮一次！`;
+          if (this.state.autoRead) this.sound.speak(q._lanternMsg);
+          this.render();
+        } else {
+          this.handleAnswer(false, items.filter((x) => x.lit).map((x) => x.text).join('、'));
+        }
+      };
+    }
+  }
+
+  renderTreasureCompassMode(arena, q, s) {
+    const r1List = q._ring1List || q.ring1 || [];
+    const r2List = q._ring2List || q.ring2 || [];
+    const r1Idx = Math.max(0, Math.min(r1List.length - 1, q._r1Idx || 0));
+    const r2Idx = Math.max(0, Math.min(r2List.length - 1, q._r2Idx || 0));
+    const cur1 = s.answered ? q.ans1 : r1List[r1Idx];
+    const cur2 = s.answered ? q.ans2 : r2List[r2Idx];
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.treasure_compass) || '';
+    const r1Deg = r1Idx * 120;
+    const r2Deg = r2Idx * -120;
+
+    const renderRuneText = (txt) => {
+      const clean = stripDisplayEmojis(txt || '');
+      return /^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(clean)
+        ? renderVerticalZhuyin(clean, 'bubble')
+        : this.fmtText(clean, q);
+    };
+
+    arena.innerHTML = `
+      <div class="nano-stage-card treasure-compass-stage">
+        <div class="compass-vault-viewport" id="compass-vault-viewport" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          ${q.goalHint ? `<div class="compass-goal-ribbon">${this.fmtText(q.goalHint, q)}</div>` : ''}
+          <div class="compass-dial-wrap">
+            <div class="compass-outer-ring" style="--ring-rot:${r2Deg}deg;" aria-hidden="true"></div>
+            <div class="compass-inner-ring" style="--ring-rot:${r1Deg}deg;" aria-hidden="true"></div>
+            <div class="compass-crystal-core ${s.answered && s.isCorrect ? 'is-unlocked' : ''}" id="compass-crystal-core">
+              ${s.answered && q.forgedResult ? `
+                <div class="compass-forged-banner">${this.fmtText(q.forgedResult, q)}</div>
+              ` : `
+                <div class="compass-live-combo">
+                  <span class="compass-slot-chip is-r1">${renderRuneText(cur1)}</span>
+                  <span class="compass-plus-dot">＋</span>
+                  <span class="compass-slot-chip is-r2">${renderRuneText(cur2)}</span>
+                </div>
+              `}
+            </div>
+          </div>
+          ${!s.answered ? `
+            <div class="compass-spin-quickbar">
+              <button type="button" class="compass-spin-quick-btn is-inner" id="btn-spin-inner" title="點擊旋轉內圈星盤" ${q._lockR1 ? 'disabled' : ''}>↻ 轉動內圈</button>
+              <button type="button" class="compass-spin-quick-btn is-outer" id="btn-spin-outer" title="點擊旋轉外圈星盤" ${q._lockR2 ? 'disabled' : ''}>↺ 轉動外圈</button>
+            </div>
+          ` : ''}
+        </div>
+        ${q._compassMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._compassMsg)}</div>` : ''}
+        ${!s.answered ? `
+          <div class="compass-controls-panel">
+            <div class="compass-ring-selector">
+              <span class="compass-ring-label">${this.fmtText(q.ring1Label || '內圈', q)} ${q._lockR1 ? '（已鎖定）' : ''}</span>
+              <div class="compass-pills-row" id="compass-r1-row"></div>
+            </div>
+            <div class="compass-ring-selector">
+              <span class="compass-ring-label">${this.fmtText(q.ring2Label || '外圈', q)} ${q._lockR2 ? '（已鎖定）' : ''}</span>
+              <div class="compass-pills-row" id="compass-r2-row"></div>
+            </div>
+            <button type="button" id="btn-unlock-compass" class="toy-btn mint compass-unlock-cta" ${q._compassBusy ? 'disabled' : ''}>
+              <span>啟動黃金星盤・開啟寶庫！</span>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    if (s.answered) return;
+
+    const spinOuter = document.getElementById('btn-spin-outer');
+    if (spinOuter && !q._lockR2) {
+      spinOuter.onclick = () => {
+        q._r2Idx = (r2Idx + 1) % Math.max(1, r2List.length);
+        this.sound.playCompassClick();
+        if (this.state.autoRead) this.sound.speak(r2List[q._r2Idx]);
+        this.render();
+      };
+    }
+    const spinInner = document.getElementById('btn-spin-inner');
+    if (spinInner && !q._lockR1) {
+      spinInner.onclick = () => {
+        q._r1Idx = (r1Idx + 1) % Math.max(1, r1List.length);
+        this.sound.playCompassClick();
+        if (this.state.autoRead) this.sound.speak(r1List[q._r1Idx]);
+        this.render();
+      };
+    }
+
+    const buildRingPills = (rowId, list, activeIdx, locked, hintVal, onPick) => {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      list.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `compass-rune-pill ${idx === activeIdx ? 'is-selected' : ''} ${locked && idx === activeIdx ? 'is-locked' : ''}`;
+        if (q._hintShown && hintVal === val) btn.classList.add('hint-glow-target');
+        btn.disabled = Boolean(locked && idx !== activeIdx);
+        btn.innerHTML = `
+          <span>${renderRuneText(val)}</span>
+          <span class="opt-speak-chip" title="聽發音">${iconSpeaker(true, 14)}</span>
+        `;
+        const spk = btn.querySelector('.opt-speak-chip');
+        if (spk) {
+          spk.onclick = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            this.sound.speak(val);
+          };
+        }
+        btn.onclick = () => {
+          if (locked || q._compassBusy) return;
+          onPick(idx, val, btn);
+        };
+        row.appendChild(btn);
+      });
+    };
+
+    buildRingPills('compass-r1-row', r1List, r1Idx, q._lockR1, q._hintCompassR1, (idx, val, btn) => {
+      q._r1Idx = idx;
+      q._compassMsg = '';
+      const r = btn.getBoundingClientRect();
+      this.sound.playCompassClick();
+      this.fx.magicDustBurst(r.left + r.width / 2, r.top + r.height / 2, 12);
+      if (this.state.autoRead) this.sound.speak(val);
+      this.render();
+    });
+
+    buildRingPills('compass-r2-row', r2List, r2Idx, q._lockR2, q._hintCompassR2, (idx, val, btn) => {
+      q._r2Idx = idx;
+      q._compassMsg = '';
+      const r = btn.getBoundingClientRect();
+      this.sound.playCompassClick();
+      this.fx.magicDustBurst(r.left + r.width / 2, r.top + r.height / 2, 12);
+      if (this.state.autoRead) this.sound.speak(val);
+      this.render();
+    });
+
+    const unlockBtn = document.getElementById('btn-unlock-compass');
+    if (unlockBtn) {
+      unlockBtn.onclick = () => {
+        if (s.answered || q._compassBusy) return;
+        const core = document.getElementById('compass-crystal-core');
+        const cr = core ? core.getBoundingClientRect() : unlockBtn.getBoundingClientRect();
+        const ur = unlockBtn.getBoundingClientRect();
+        const r1Ok = cur1 === q.ans1;
+        const r2Ok = cur2 === q.ans2;
+
+        if (r1Ok && r2Ok) {
+          q._compassBusy = true;
+          this.sound.playChest();
+          this.fx.fireLaserBeam(
+            ur.left + ur.width / 2,
+            ur.top,
+            cr.left + cr.width / 2,
+            cr.top + cr.height / 2,
+            '#fde047',
+            () => {
+              this.fx.meteorShower(8);
+              this.fx.confettiBurst(cr.left + cr.width / 2, cr.top + cr.height / 2, 42);
+              q._compassBusy = false;
+              this.handleAnswer(true, `${cur1}＋${cur2}`);
+            }
+          );
+        } else if ((q._compassRetries || 0) < 1) {
+          q._compassRetries = (q._compassRetries || 0) + 1;
+          if (r1Ok) q._lockR1 = true;
+          if (r2Ok) q._lockR2 = true;
+          this.sound.playWrong();
+          q._compassMsg = r1Ok
+            ? '內圈已經對準鎖定囉！再轉動「外圈」換一個試試看！'
+            : r2Ok
+              ? '外圈已經對準鎖定囉！再轉動「內圈」換一個試試看！'
+              : '星盤刻度還沒對準喔！聽聽看內圈與外圈的提示，再調整一次！';
+          if (this.state.autoRead) this.sound.speak(q._compassMsg);
+          this.render();
+        } else {
+          this.handleAnswer(false, `${cur1}＋${cur2}`);
+        }
+      };
+    }
+  }
+
+  renderMonsterChefMode(arena, q, s) {
+    const plates = q._chefPlates || [];
+    const wokList = q._chefWok || [];
+    const targetCount = Math.max(1, plates.filter((p) => p.correct).length);
+    const stageBg = (window.__ART__ && window.__ART__.stages && window.__ART__.stages.monster_chef) || '';
+
+    arena.innerHTML = `
+      <div class="nano-stage-card monster-chef-stage">
+        <div class="chef-kitchen-viewport" id="chef-kitchen-viewport" style="${stageBg ? `background-image:url('${stageBg}')` : ''}">
+          <div class="chef-recipe-banner">
+            <span class="lantern-rule-pill">${this.fmtText(q.recipeName || '怪獸星光料理食譜', q)}</span>
+            <span class="bridge-progress-chip">已入鍋：${s.answered ? targetCount : wokList.length} / ${targetCount} 樣</span>
+          </div>
+          <div class="chef-golden-wok ${s.answered && s.isCorrect ? 'is-cooked' : ''}" id="chef-golden-wok">
+            ${s.answered && q.dishResult ? `
+              <div class="chef-dish-complete">五星上菜：${this.fmtText(q.dishResult, q)}</div>
+            ` : wokList.length > 0 ? `
+              <div class="chef-wok-chips">
+                ${wokList.map((it) => `<span class="chef-wok-chip">${this.fmtText(it.text, q)}</span>`).join('')}
+              </div>
+            ` : `
+              <div class="chef-wok-placeholder">點選下方正確的食材盤，投入黃金料理鍋！</div>
+            `}
+            <div class="chef-stove-flames" aria-hidden="true"></div>
+          </div>
+        </div>
+        ${q._chefMsg && !s.answered ? `<div class="fill-retry-banner">${escapeHtml(q._chefMsg)}</div>` : ''}
+        <div class="chef-plates-grid" id="chef-plates-grid"></div>
+      </div>
+    `;
+
+    const grid = document.getElementById('chef-plates-grid');
+    plates.forEach((it, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isUsed = Boolean(it.inWok || (s.answered && it.correct));
+      btn.className = `chef-plate-btn ${isUsed ? 'is-in-wok' : ''} ${it.rejected ? 'is-rejected' : ''}`;
+      btn.dataset.plateIdx = idx;
+      if (q._hintShown && !s.answered && q._hintChefUid === it.uid && !it.inWok) {
+        btn.classList.add('hint-glow-target');
+      }
+      if (s.answered) {
+        if (it.correct) btn.classList.add('correct-pick');
+        else if (it.rejected) btn.classList.add('wrong-pick');
+      }
+      btn.disabled = Boolean(s.answered || it.inWok || it.rejected);
+      btn.innerHTML = `
+        <span class="chef-plate-rim"></span>
+        <span class="chef-plate-label">${this.fmtText(it.text, q)}</span>
+        <span class="opt-speak-chip" title="聽這盤食材">${iconSpeaker(true, 15)}</span>
+      `;
+      const spk = btn.querySelector('.opt-speak-chip');
+      if (spk) {
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          this.sound.speak(it.tts || it.text);
+        };
+      }
+      btn.onclick = () => {
+        if (s.answered || q._chefBusy || it.inWok || it.rejected) return;
+        const br = btn.getBoundingClientRect();
+        const wok = document.getElementById('chef-golden-wok');
+        const wr = wok ? wok.getBoundingClientRect() : { left: window.innerWidth * 0.5, top: br.top - 90, width: 0, height: 0 };
+
+        if (it.correct) {
+          q._chefBusy = true;
+          q._chefMsg = '';
+          if (this.state.autoRead) this.sound.speak(it.tts || it.text);
+          this.fx.flyItem(
+            br.left + br.width / 2,
+            br.top + br.height / 2,
+            wr.left + wr.width / 2,
+            wr.top + wr.height / 2,
+            'treat',
+            'rgba(251, 146, 60, 0.92)',
+            () => {
+              it.inWok = true;
+              wokList.push(it);
+              this.sound.playWokSizzle();
+              this.fx.emberRiseBurst(wr.left + wr.width / 2, wr.top + wr.height / 2, 22);
+              if (q._hintShown) {
+                const nextR = plates.find((p) => p.correct && !p.inWok);
+                q._hintChefUid = nextR ? nextR.uid : null;
+              }
+              if (wokList.length >= targetCount) {
+                this.fx.launchFirework(window.innerWidth * 0.5, window.innerHeight * 0.24);
+                this.render();
+                setTimeout(() => {
+                  q._chefBusy = false;
+                  this.handleAnswer((q._chefWrongs || 0) <= 1, wokList.map((x) => x.text).join('＋'));
+                }, 420);
+              } else {
+                q._chefBusy = false;
+                this.render();
+              }
+            },
+            62,
+            'treat'
+          );
+        } else {
+          q._chefWrongs = (q._chefWrongs || 0) + 1;
+          it.rejected = true;
+          this.sound.playWrong();
+          q._chefMsg = `哎呀！「${stripDisplayEmojis(it.text)}」不是這道料理的材料喔，再選別盤試試！`;
+          if (this.state.autoRead) this.sound.speak('這盤不是食譜需要的材料喔，再選別盤試試看！');
+          if (q._chefWrongs >= 3) {
+            this.handleAnswer(false, it.text);
+          } else {
+            this.render();
+          }
+        }
+      };
+      grid.appendChild(btn);
+    });
+  }
+
   renderVictory(deck) {
     const s = this.session;
     const canGacha = this.state.coins >= 50;
@@ -4924,16 +6053,28 @@ class ChineseAdventureApp {
   renderGacha(deck) {
     const canSingle = this.state.coins >= 50 && !this.gachaRolling;
     const canTriple = this.state.coins >= 135 && !this.gachaRolling;
+    const canTen = this.state.coins >= 420 && !this.gachaRolling;
     const canGemWish = this.state.gems >= 5 && !this.gachaRolling;
     const unlockedCount = this.state.unlockedPets.length;
     const totalCount = PET_CATALOG.length;
     const pct = Math.round((unlockedCount / Math.max(1, totalCount)) * 100);
+    const pity = Math.min(10, this.state.gachaPity || 0);
+    const pityRemain = Math.max(1, 10 - pity);
+    const filter = this.gachaFilter || 'all';
     const batch = Array.isArray(this.gachaLastBatch) && this.gachaLastBatch.length > 0 ? this.gachaLastBatch : null;
+
+    const filteredPets = PET_CATALOG.filter((p) => {
+      const unlocked = this.state.unlockedPets.includes(p.id);
+      if (filter === 'owned') return unlocked;
+      if (filter === 'locked') return !unlocked;
+      if (filter === 'high') return (p.tier || 0) >= 4;
+      return true;
+    });
 
     deck.innerHTML = `
       <div class="subview-header">
         <div>
-          <span class="pedagogy-tag">24 隻皮克斯 3D 守護神獸・闖關金幣與寶石兌換</span>
+          <span class="pedagogy-tag">36 隻皮克斯 3D 守護神獸・十連抽必出傳說・重複升星加成</span>
           <h2 class="subview-title">守護神獸扭蛋殿堂（已收集 ${unlockedCount} / ${totalCount}）</h2>
         </div>
         <div class="subview-actions">
@@ -4944,11 +6085,15 @@ class ChineseAdventureApp {
       <div class="gacha-control-panel">
         <div class="gacha-progress-wrap">
           <div class="gacha-progress-head">
-            <span>神獸圖鑑收集進度（含 12 隻全新 Nano Banana 3D 新神獸）</span>
+            <span>神獸圖鑑收集進度（36 隻守護神獸＋專屬超必殺技）</span>
             <strong>${unlockedCount} / ${totalCount}（${pct}%）</strong>
           </div>
           <div class="victory-explore-track">
             <div class="victory-explore-fill" style="width:${pct}%;"></div>
+          </div>
+          <div class="gacha-pity-strip">
+            <span class="pity-badge">幸運保底進度：${pity} / 10 抽（再 ${pityRemain} 抽必出傳說 ★★★★ 以上神獸！）</span>
+            <span class="pity-sub-tip">重複抽到神獸可升至最高 ★5（每顆星額外提升過關金幣！）</span>
           </div>
         </div>
         <div class="gacha-pull-row">
@@ -4957,6 +6102,9 @@ class ChineseAdventureApp {
           </button>
           <button id="btn-spin-triple" class="toy-btn sun gacha-pull-btn" ${!canTriple ? 'disabled' : ''}>
             ${iconTrophyBadge(20)} <span>三連抽必出超稀有+（135 金幣）</span>
+          </button>
+          <button id="btn-spin-ten" class="toy-btn rainbow gacha-pull-btn" ${!canTen ? 'disabled' : ''}>
+            ${iconLightningChallenge(18)} <span>十連抽狂歡必出傳說+（420 金幣）</span>
           </button>
           <button id="btn-spin-gem" class="toy-btn primary gacha-pull-btn" ${!canGemWish ? 'disabled' : ''}>
             ${iconStarGem(18)} <span>星願必中新神獸（5 寶石）</span>
@@ -4967,19 +6115,30 @@ class ChineseAdventureApp {
       ${batch ? `
         <div class="gacha-reveal-banner">
           <div class="gacha-reveal-title">
-            ${batch.length > 1 ? '三連抽奇蹟降臨！恭喜獲得以下守護夥伴：' : (batch[0].isNew ? '恭喜獲得全新守護夥伴！' : '夥伴星力提升（回饋 +3 寶石 ＆ +15 金幣）！')}
+            ${batch.length >= 10
+              ? '十連抽星河大爆發！恭喜獲得以下 10 隻守護神獸：'
+              : batch.length > 1
+                ? '三連抽奇蹟降臨！恭喜獲得以下守護夥伴：'
+                : (batch[0].isNew ? '恭喜獲得全新守護夥伴！' : '夥伴升星進化！（回饋 +2 寶石 ＆ +15 金幣）')}
           </div>
-          <div class="gacha-reveal-cards">
+          <div class="gacha-reveal-cards ${batch.length >= 10 ? 'is-ten-grid' : ''}">
             ${batch.map((w) => `
               <div class="gacha-reveal-item tier-${w.tier || 1}">
                 <img class="pet-3d-avatar" src="${this.getPetArt(w.id)}" alt="${escapeHtml(w.name)}" />
                 <div class="gacha-reveal-name">${escapeHtml(w.name)}</div>
-                <div class="gacha-reveal-rarity">${escapeHtml(w.rarity)} ${w.isNew ? '・NEW!' : '・星力+1'}</div>
+                <div class="gacha-reveal-rarity">${escapeHtml(w.rarity)} ${w.isNew ? '・NEW!' : (w.starUp ? `・升至 ★${w.starRank}` : `・★${w.starRank}`)}</div>
               </div>
             `).join('')}
           </div>
         </div>
       ` : ''}
+
+      <div class="gacha-filter-tabs" id="gacha-filter-tabs">
+        <button type="button" class="gacha-filter-pill ${filter === 'all' ? 'is-active' : ''}" data-gfilter="all">全部神獸（${totalCount}）</button>
+        <button type="button" class="gacha-filter-pill ${filter === 'owned' ? 'is-active' : ''}" data-gfilter="owned">已收集（${unlockedCount}）</button>
+        <button type="button" class="gacha-filter-pill ${filter === 'high' ? 'is-active' : ''}" data-gfilter="high">傳說・神話・創世（${PET_CATALOG.filter((p) => (p.tier || 0) >= 4).length}）</button>
+        <button type="button" class="gacha-filter-pill ${filter === 'locked' ? 'is-active' : ''}" data-gfilter="locked">未解鎖（${totalCount - unlockedCount}）</button>
+      </div>
 
       <div class="pets-grid" id="pets-grid"></div>
     `;
@@ -4989,22 +6148,35 @@ class ChineseAdventureApp {
     if (canSingle && spinBtn) spinBtn.onclick = () => this.spinGacha('single');
     const triBtn = document.getElementById('btn-spin-triple');
     if (canTriple && triBtn) triBtn.onclick = () => this.spinGacha('triple');
+    const tenBtn = document.getElementById('btn-spin-ten');
+    if (canTen && tenBtn) tenBtn.onclick = () => this.spinGacha('ten');
     const gemBtn = document.getElementById('btn-spin-gem');
     if (canGemWish && gemBtn) gemBtn.onclick = () => this.spinGacha('gem_wish');
 
+    document.querySelectorAll('[data-gfilter]').forEach((tabBtn) => {
+      tabBtn.onclick = () => {
+        this.sound.playTap();
+        this.gachaFilter = tabBtn.dataset.gfilter;
+        this.render();
+      };
+    });
+
     const grid = document.getElementById('pets-grid');
-    PET_CATALOG.forEach((p) => {
+    filteredPets.forEach((p) => {
       const unlocked = this.state.unlockedPets.includes(p.id);
       const equipped = this.state.equippedPet === p.id;
+      const starRank = this.getPetStarRank(p.id);
       const card = document.createElement('div');
       card.className = `pet-card tier-${p.tier || 0} ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}`;
       card.id = `pet-card-${p.id}`;
       card.innerHTML = `
+        ${unlocked ? `<span class="pet-star-rank-badge">★${starRank}</span>` : ''}
         ${unlocked
           ? `<img class="pet-3d-avatar" src="${this.getPetArt(p.id)}" alt="${escapeHtml(p.name)}" />`
           : `<div class="pet-mystery-egg">${getMysteryEggSvg()}</div>`}
         <div class="pet-name">${unlocked ? escapeHtml(p.name) : '神秘守護蛋'}</div>
         <div class="pet-rarity">${escapeHtml(p.rarity)}</div>
+        ${unlocked && p.skillName ? `<div class="pet-skill-tag">必殺：${escapeHtml(p.skillName)}</div>` : ''}
         <div class="pet-equip-tag">
           ${equipped ? '目前陪伴中' : unlocked ? '點擊設為夥伴' : '扭蛋解鎖'}
         </div>
@@ -5032,6 +6204,9 @@ class ChineseAdventureApp {
     const k2Stars = K2_LESSONS.reduce((s, l) => s + (this.state.stars[l.id] || 0), 0);
     const g1Stars = GRADE1_LESSONS.reduce((s, l) => s + (this.state.stars[l.id] || 0), 0);
     const g2Stars = GRADE2_LESSONS.reduce((s, l) => s + (this.state.stars[l.id] || 0), 0);
+    const k2MaxStars = K2_LESSONS.length * 3;
+    const g1MaxStars = GRADE1_LESSONS.length * 3;
+    const g2MaxStars = GRADE2_LESSONS.length * 3;
     const allMistakes = Object.values(this.state.mistakes || {});
     const totalAns = this.state.totalAnswered || 0;
     const totalCor = this.state.totalCorrect || 0;
@@ -5097,18 +6272,18 @@ class ChineseAdventureApp {
       <div class="report-summary-grid">
         <div class="report-stat-card">
           <span class="report-card-kicker">幼兒中班・注音啟蒙</span>
-          <strong class="report-card-big">${k2Stars} / 24 星章</strong>
-          <div class="report-card-sub">總複習挑戰：${renderStarsSvg(this.state.stars.boss_k2 || 0, 17)}</div>
+          <strong class="report-card-big">${k2Stars} / ${k2MaxStars} 星章</strong>
+          <div class="report-card-sub"><span>魔王關：</span>${renderStarsSvg(this.state.stars.boss_k2 || 0, 17)}</div>
         </div>
         <div class="report-stat-card">
-          <span class="report-card-kicker">國小一年級・115 南一</span>
-          <strong class="report-card-big">${g1Stars} / 21 星章</strong>
-          <div class="report-card-sub">總複習挑戰：${renderStarsSvg(this.state.stars.boss_g1 || 0, 17)}</div>
+          <span class="report-card-kicker">國小一年級・南一版</span>
+          <strong class="report-card-big">${g1Stars} / ${g1MaxStars} 星章</strong>
+          <div class="report-card-sub"><span>魔王關：</span>${renderStarsSvg(this.state.stars.boss_g1 || 0, 17)}</div>
         </div>
         <div class="report-stat-card">
-          <span class="report-card-kicker">國小二年級・115 南一</span>
-          <strong class="report-card-big">${g2Stars} / 18 星章</strong>
-          <div class="report-card-sub">總複習挑戰：${renderStarsSvg(this.state.stars.boss_g2 || 0, 17)}</div>
+          <span class="report-card-kicker">國小二年級・南一版</span>
+          <strong class="report-card-big">${g2Stars} / ${g2MaxStars} 星章</strong>
+          <div class="report-card-sub"><span>魔王關：</span>${renderStarsSvg(this.state.stars.boss_g2 || 0, 17)}</div>
         </div>
         <div class="report-stat-card">
           <span class="report-card-kicker">累計作答正確率</span>

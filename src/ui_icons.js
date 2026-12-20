@@ -496,34 +496,113 @@ function getK2WordIllustrationSvg(word = '') {
       <circle cx="32" cy="19" r="8" fill="#fb7185"/><circle cx="44" cy="28" r="8" fill="#f472b6"/>
       <circle cx="39" cy="42" r="8" fill="#fb7185"/><circle cx="25" cy="42" r="8" fill="#f472b6"/>
       <circle cx="20" cy="28" r="8" fill="#fb7185"/><circle cx="32" cy="31" r="7" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>`;
-  } else if (key === '西') {
+  } else if (key.includes('瓜') || key === '西') {
     // 3D Watermelon slice
     bg = '#dcfce7'; rim = '#16a34a';
     inner = `
       <path d="M12 24 A20 20 0 0 0 52 24 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
       <path d="M16 24 A16 16 0 0 0 48 24 Z" fill="#f43f5e"/>
       <circle cx="26" cy="30" r="1.8" fill="#0f172a"/><circle cx="32" cy="33" r="1.8" fill="#0f172a"/><circle cx="38" cy="30" r="1.8" fill="#0f172a"/>`;
-  } else if (key === '衣') {
+  } else if (key.includes('蕉')) {
+    // 3D Golden Banana
+    bg = '#fef9c3'; rim = '#ca8a04';
+    inner = `
+      <path d="M16 38 C24 49 44 45 50 22 C44 33 28 36 18 29 Z" fill="#facc15" stroke="#b45309" stroke-width="2.3" stroke-linejoin="round"/>`;
+  } else if (key.includes('果') || key.includes('蘋')) {
+    // 3D Glossy Red Apple
+    bg = '#ffe4e6'; rim = '#e11d48';
+    inner = `
+      <path d="M32 21 C22 18 15 26 17 38 C19 48 27 51 32 48 C37 51 45 48 47 38 C49 26 42 18 32 21 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2.2"/>
+      <path d="M32 21 Q33 13 38 12" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="39" cy="16" rx="5" ry="2.6" fill="#22c55e" transform="rotate(-20 39 16)"/>
+      <ellipse cx="24" cy="29" rx="3" ry="5" fill="#ffffff" opacity="0.55" transform="rotate(-18 24 29)"/>`;
+  } else if (key.includes('船') || key.includes('河') || key.includes('海')) {
+    // 3D Sailboat on Waves
+    bg = '#e0f2fe'; rim = '#0284c7';
+    inner = `
+      <polygon points="31,13 31,36 47,36" fill="#fde047" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="28,17 28,36 16,36" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M13 39 H51 L45 49 H19 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round"/>`;
+  } else if (key.includes('泡') || key.includes('球')) {
+    // 3D Rainbow Bubbles
+    bg = '#f0f9ff'; rim = '#38bdf8';
+    inner = `
+      <circle cx="27" cy="35" r="13" fill="#bae6fd" stroke="#0284c7" stroke-width="2.2"/>
+      <circle cx="23" cy="30" r="3.5" fill="#ffffff" opacity="0.85"/>
+      <circle cx="44" cy="22" r="8" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>
+      <circle cx="41" cy="19" r="2.2" fill="#ffffff" opacity="0.85"/>`;
+  } else if (key.includes('春') || key.includes('燈') || key.includes('紅') || key.includes('福')) {
+    // 3D Festive Red Lantern
+    bg = '#fef2f2'; rim = '#dc2626';
+    inner = `
+      <rect x="25" y="12" width="14" height="4" rx="2" fill="#facc15" stroke="#92400e" stroke-width="1.5"/>
+      <ellipse cx="32" cy="31" rx="16" ry="15" fill="#ef4444" stroke="#991b1b" stroke-width="2.3"/>
+      <rect x="25" y="45" width="14" height="4" rx="2" fill="#facc15" stroke="#92400e" stroke-width="1.5"/>
+      <line x1="30" y1="49" x2="30" y2="55" stroke="#f59e0b" stroke-width="2"/><line x1="34" y1="49" x2="34" y2="55" stroke="#f59e0b" stroke-width="2"/>`;
+  } else if (key.includes('書') || key.includes('本') || key.includes('詩') || key.includes('讀')) {
+    // 3D Open Storybook
+    bg = '#eef2ff'; rim = '#4f46e5';
+    inner = `
+      <path d="M12 20 Q22 17 32 22 Q42 17 52 20 V45 Q42 42 32 47 Q22 42 12 45 Z" fill="#ffffff" stroke="#4338ca" stroke-width="2.4" stroke-linejoin="round"/>
+      <line x1="32" y1="22" x2="32" y2="47" stroke="#6366f1" stroke-width="2.2"/>
+      <line x1="17" y1="28" x2="27" y2="28" stroke="#94a3b8" stroke-width="2"/><line x1="37" y1="28" x2="47" y2="28" stroke="#94a3b8" stroke-width="2"/>`;
+  } else if (key.includes('雲') || key.includes('白')) {
+    bg = '#e0f2fe'; rim = '#0284c7';
+    inner = `
+      <path d="M18 43 H46 A9 9 0 0 0 45 25 A12 12 0 0 0 22 23 A9 9 0 0 0 18 43 Z" fill="#ffffff" stroke="#0284c7" stroke-width="2.3"/>`;
+  } else if (key.includes('雪') || key.includes('冰') || key.includes('冬')) {
+    bg = '#eff6ff'; rim = '#2563eb';
+    inner = `
+      <circle cx="32" cy="41" r="11" fill="#ffffff" stroke="#3b82f6" stroke-width="2.2"/>
+      <circle cx="32" cy="24" r="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2.2"/>
+      <circle cx="29" cy="23" r="1.5" fill="#0f172a"/><circle cx="35" cy="23" r="1.5" fill="#0f172a"/>
+      <polygon points="32,25 39,27 32,28" fill="#f97316"/>`;
+  } else if (key.includes('電') || key.includes('雷') || key.includes('閃')) {
+    bg = '#fef9c3'; rim = '#ca8a04';
+    inner = `<polygon points="36,11 19,34 31,34 27,53 45,29 33,29" fill="#facc15" stroke="#b45309" stroke-width="2.3" stroke-linejoin="round"/>`;
+  } else if (key.includes('蛙')) {
+    bg = '#dcfce7'; rim = '#16a34a';
+    inner = `
+      <circle cx="23" cy="22" r="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+      <circle cx="41" cy="22" r="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+      <ellipse cx="32" cy="36" rx="16" ry="12" fill="#4ade80" stroke="#15803d" stroke-width="2.2"/>
+      <circle cx="23" cy="22" r="2.3" fill="#0f172a"/><circle cx="41" cy="22" r="2.3" fill="#0f172a"/>
+      <path d="M24 38 Q32 44 40 38" fill="none" stroke="#14532d" stroke-width="2.4" stroke-linecap="round"/>`;
+  } else if (key.includes('蝶') || key.includes('蟲')) {
+    bg = '#fdf2f8'; rim = '#db2777';
+    inner = `
+      <ellipse cx="22" cy="27" rx="10" ry="8" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+      <ellipse cx="42" cy="27" rx="10" ry="8" fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+      <ellipse cx="24" cy="40" rx="7" ry="6" fill="#fde047" stroke="#b45309" stroke-width="1.8"/>
+      <ellipse cx="40" cy="40" rx="7" ry="6" fill="#fde047" stroke="#b45309" stroke-width="1.8"/>
+      <rect x="30" y="20" width="4" height="26" rx="2" fill="#4c1d95"/>`;
+  } else if (key.includes('橋')) {
+    bg = '#e0f2fe'; rim = '#0284c7';
+    inner = `
+      <path d="M10 44 A22 22 0 0 1 54 44" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M14 44 A18 18 0 0 1 50 44" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+      <path d="M18 44 A14 14 0 0 1 46 44" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>`;
+  } else if (key.includes('衣') || key.includes('鞋') || key.includes('套')) {
     // 3D Sunny T-Shirt
     bg = '#dbeafe'; rim = '#2563eb';
     inner = `
       <path d="M22 16 L11 24 L16 31 L21 27 V48 H43 V27 L48 31 L53 24 L42 16 Q32 22 22 16 Z" fill="#38bdf8" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round"/>
       <circle cx="32" cy="34" r="4.5" fill="#fde047"/>`;
-  } else if (key === '門' || key === '開') {
-    // 3D Golden Wooden Door
+  } else if (key.includes('門') || key.includes('開') || key.includes('房') || key.includes('家')) {
+    // 3D Golden Wooden Door / Cozy Home
     bg = '#fef3c7'; rim = '#b45309';
     inner = `
       <rect x="17" y="13" width="30" height="39" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2.4"/>
       <line x1="32" y1="13" x2="32" y2="52" stroke="#78350f" stroke-width="2"/>
       <circle cx="28" cy="33" r="2.3" fill="#fef08a"/><circle cx="36" cy="33" r="2.3" fill="#fef08a"/>`;
-  } else if (key === '跑') {
+  } else if (key.includes('跑') || key.includes('跳') || key.includes('足')) {
     // 3D Sporty Sneaker
     bg = '#fee2e2'; rim = '#e11d48';
     inner = `
       <path d="M14 42 V24 L26 24 L35 34 H49 A5 5 0 0 1 52 42 Z" fill="#fb7185" stroke="#be123c" stroke-width="2.2" stroke-linejoin="round"/>
       <rect x="12" y="41" width="41" height="6" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
       <line x1="25" y1="28" x2="31" y2="28" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>`;
-  } else if (key === '馬') {
+  } else if (key.includes('馬')) {
     // 3D Cute Pony
     bg = '#ffedd5'; rim = '#c2410c';
     inner = `
@@ -531,7 +610,7 @@ function getK2WordIllustrationSvg(word = '') {
       <path d="M21 17 L26 11 L29 17" fill="#92400e"/>
       <path d="M18 20 Q13 28 18 38" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
       <circle cx="36" cy="23" r="2.4" fill="#0f172a"/>`;
-  } else if (key === '兔') {
+  } else if (key.includes('兔')) {
     // 3D White Bunny
     bg = '#fce7f3'; rim = '#ec4899';
     inner = `
@@ -541,7 +620,7 @@ function getK2WordIllustrationSvg(word = '') {
       <circle cx="32" cy="37" r="14" fill="#ffffff" stroke="#db2777" stroke-width="2.2"/>
       <circle cx="27" cy="35" r="2.2" fill="#0f172a"/><circle cx="37" cy="35" r="2.2" fill="#0f172a"/>
       <ellipse cx="32" cy="40" rx="3" ry="2" fill="#fb7185"/>`;
-  } else if (key === '牛' || key === '羊') {
+  } else if (key.includes('牛') || key.includes('羊') || key.includes('鹿')) {
     // 3D Cute Horned Critter
     bg = '#fef9c3'; rim = '#ca8a04';
     inner = `
@@ -550,7 +629,7 @@ function getK2WordIllustrationSvg(word = '') {
       <circle cx="32" cy="33" r="15" fill="#ffffff" stroke="#78350f" stroke-width="2.2"/>
       <ellipse cx="32" cy="40" rx="10" ry="6.5" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/>
       <circle cx="26" cy="29" r="2.3" fill="#0f172a"/><circle cx="38" cy="29" r="2.3" fill="#0f172a"/>`;
-  } else if (key === '狗' || key === '貓') {
+  } else if (key.includes('狗') || key.includes('貓')) {
     // 3D Cute Pet Face
     bg = '#ffedd5'; rim = '#ea580c';
     inner = `
@@ -559,7 +638,7 @@ function getK2WordIllustrationSvg(word = '') {
       <circle cx="32" cy="34" r="15" fill="#fdba74" stroke="#9a3412" stroke-width="2.2"/>
       <circle cx="26" cy="32" r="2.4" fill="#0f172a"/><circle cx="38" cy="32" r="2.4" fill="#0f172a"/>
       <polygon points="32,36 29,40 35,40" fill="#7c2d12"/>`;
-  } else if (key === '雞' || key === '鴨' || key === '鵝' || key === '鳥' || key === '飛') {
+  } else if (key.includes('雞') || key.includes('鴨') || key.includes('鵝') || key.includes('鳥') || key.includes('飛') || key.includes('鴉')) {
     // 3D Golden Chick / Bird
     bg = '#fef9c3'; rim = '#eab308';
     inner = `
@@ -567,30 +646,30 @@ function getK2WordIllustrationSvg(word = '') {
       <polygon points="45,32 54,35 45,39" fill="#f97316" stroke="#c2410c" stroke-width="1.8" stroke-linejoin="round"/>
       <circle cx="36" cy="30" r="2.5" fill="#0f172a"/>
       <path d="M22 34 Q27 42 33 36" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>`;
-  } else if (key === '魚') {
+  } else if (key.includes('魚')) {
     bg = '#e0f2fe'; rim = '#0284c7';
     inner = `
       <polygon points="46,32 56,22 56,42" fill="#fb923c" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>
       <ellipse cx="29" cy="32" rx="17" ry="12" fill="#fb923c" stroke="#c2410c" stroke-width="2.2"/>
       <circle cx="20" cy="29" r="3" fill="#0f172a"/><circle cx="19" cy="28" r="1.1" fill="#ffffff"/>`;
-  } else if (key === '車') {
+  } else if (key.includes('車') || key.includes('輪')) {
     bg = '#fee2e2'; rim = '#dc2626';
     inner = `
       <path d="M12 36 L17 22 H45 L51 36 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
       <rect x="9" y="34" width="46" height="11" rx="5" fill="#f87171" stroke="#991b1b" stroke-width="2"/>
       <circle cx="20" cy="46" r="5.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
       <circle cx="44" cy="46" r="5.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>`;
-  } else if (key === '手' || key === '來') {
+  } else if (key.includes('手') || key.includes('拍') || key.includes('印') || key.includes('抱') || key === '來') {
     bg = '#ffedd5'; rim = '#f97316';
     inner = `
       <path d="M22 46 V24 A2.5 2.5 0 0 1 27 24 V20 A2.5 2.5 0 0 1 32 20 V22 A2.5 2.5 0 0 1 37 22 V26 A2.5 2.5 0 0 1 42 26 V42 A10 10 0 0 1 22 46 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="2.2" stroke-linejoin="round"/>`;
-  } else if (key === '口' || key === '樂') {
+  } else if (key.includes('口') || key.includes('樂') || key.includes('笑') || key.includes('唱') || key.includes('牙')) {
     bg = '#fef9c3'; rim = '#eab308';
     inner = `
       <circle cx="32" cy="32" r="17" fill="#fde047" stroke="#ca8a04" stroke-width="2.2"/>
       <circle cx="26" cy="27" r="2.4" fill="#0f172a"/><circle cx="38" cy="27" r="2.4" fill="#0f172a"/>
       <path d="M22 34 A10 10 0 0 0 42 34 Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.8"/>`;
-  } else if (key === '耳') {
+  } else if (key.includes('耳') || key.includes('聽')) {
     bg = '#ffedd5'; rim = '#ea580c';
     inner = `
       <path d="M24 22 C24 12 44 12 44 27 C44 37 36 40 34 46 C32 50 24 49 24 43" fill="none" stroke="#c2410c" stroke-width="4.5" stroke-linecap="round"/>
@@ -603,7 +682,7 @@ function getK2WordIllustrationSvg(word = '') {
     bg = '#fef9c3'; rim = '#d97706';
     const r = key === '大' ? 17 : 8.5;
     inner = `<circle cx="32" cy="32" r="${r}" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>`;
-  } else if (key === '心' || key === '愛' || key === '爸' || key === '媽' || key === '人') {
+  } else if (key.includes('心') || key.includes('愛') || key.includes('爸') || key.includes('媽') || key.includes('人') || key.includes('友')) {
     bg = '#ffe4e6'; rim = '#e11d48';
     inner = `
       <path d="M32 49 C32 49 13 37 13 24 A10 10 0 0 1 32 19 A10 10 0 0 1 51 24 C51 37 32 49 32 49 Z" fill="#fb7185" stroke="#be123c" stroke-width="2.4"/>
@@ -622,6 +701,54 @@ function getK2WordIllustrationSvg(word = '') {
       ${inner}
     </svg>
   `;
+}
+
+// Visual-Audio Guidance Cue extractor for K2 & G1 Pre-Readers / Early Readers
+const VISUAL_KEYWORD_ORDER = [
+  '船', '月', '星', '泡', '魚', '春', '燈', '花', '草', '木', '水', '雨', '雲', '雪', '風', '火', '電',
+  '山', '日', '車', '橋', '書', '門', '房', '家', '衣', '鞋', '果', '瓜', '蕉', '蛙', '蝶', '兔', '馬',
+  '牛', '羊', '狗', '貓', '雞', '鴨', '鳥', '手', '印', '跑', '口', '笑', '耳', '爸', '媽', '心',
+];
+
+function getVisualQuestionCue(q) {
+  if (!q) return null;
+  let ref = q.charFocus || q.resultChar || q.wordHint || '';
+  if (!ref) {
+    const hay = [
+      q.prompt || '',
+      q.story || '',
+      q.revealClue || '',
+      q.statement || '',
+      q.line || '',
+      Array.isArray(q.segments) ? q.segments.filter(Boolean).join('') : '',
+      Array.isArray(q.steps) && q.steps[0] ? (q.steps[0].clue || '') : '',
+    ].join(' ');
+    for (const kw of VISUAL_KEYWORD_ORDER) {
+      if (hay.includes(kw)) {
+        ref = kw;
+        break;
+      }
+    }
+  }
+  const svg = getK2WordIllustrationSvg(ref || '星');
+  const t = q.type || '';
+  let stepGuide = '看圖聽老師把題目唸完，再點選正確答案喔！';
+  if (t === 'fill_blank') stepGuide = '聽完句子，點選下方發光字塊放進空格裡！';
+  else if (t === 'sort_bucket') stepGuide = '聽中間字卡的聲音，點左邊或右邊寶箱放進去！';
+  else if (t === 'link_pair') stepGuide = '先點左邊一張卡，再點右邊配對的卡連出彩虹！';
+  else if (t === 'char_morph') stepGuide = '聽提示選對零件，連續三次變出新字！';
+  else if (t === 'word_bridge') stepGuide = '聽提示選對橋板，陪神獸一步步跳過彩虹河！';
+  else if (t === 'magic_mirror') stepGuide = '先點魔鏡擦開雲霧看圖案線索，再選答案！';
+  else if (t === 'story_theater') stepGuide = '聽主角說話，幫主角選出最棒的回答！';
+  else if (t === 'dragon_boat') stepGuide = '聽問題選對船槳，連划三次讓龍舟衝過終點！';
+  else if (t === 'sky_lantern') stepGuide = '點亮所有對的天燈（不只一盞喔），再按施放天燈！';
+  else if (t === 'treasure_compass') stepGuide = '先點外圈轉盤、再點內圈轉盤，對齊密碼開寶庫！';
+  else if (t === 'monster_chef') stepGuide = '看料理任務，把正確的食材一一丟進大炒鍋！';
+  else if (t === 'train') stepGuide = '聽完整句子，依序點選車廂掛上小火車！';
+  else if (t === 'typo') stepGuide = '先點句子裡怪怪的錯字，再選正確國字訂正！';
+  else if (t === 'judge') stepGuide = '聽完句子想一想：對的按綠色圈圈，錯的按紅色叉叉！';
+  else if (t === 'memory' || t === 'k2_match') stepGuide = '記住卡片位置，翻開兩張配對的圖卡和國字！';
+  return { svg, stepGuide };
 }
 
 // Strip raw system emojis from curriculum strings at display time while preserving punctuation & Zhuyin
@@ -711,17 +838,17 @@ function getQuestionSkillMeta(q) {
   if (t.startsWith('k2_sound') || t === 'k2_dart' || t === 'k2_bubble' || t === 'k2_spell' || t === 'k2_claw' || t === 'bubble') {
     return { tag: '注音聲調・聽音辨讀', parentNote: '強化標準教育部注音聽辨、平翹舌、聲調與一字多音考點' };
   }
-  if (t === 'alchemy' || t === 'char_morph') {
-    return { tag: '部首結構・造字邏輯', parentNote: '拆解部件與部首意義，舉一反三認識形聲字家族與拼音組合' };
+  if (t === 'alchemy' || t === 'char_morph' || t === 'treasure_compass') {
+    return { tag: '部首結構・造字邏輯', parentNote: '拆解部件與羅盤雙環解碼，舉一反三認識形聲字家族與拼音組合' };
   }
   if (t === 'typo' || m === 'typo_laser') {
     return { tag: '錯別字偵測・形近辨析', parentNote: '訓練月考改錯題最關鍵的形近字與同音字視覺校對力' };
   }
-  if (t === 'train' || t === 'fill_blank' || t === 'word_bridge') {
-    return { tag: '語法結構・句型填空', parentNote: '培養完整語句邏輯、形近字語境填空與寫作造句基礎' };
+  if (t === 'train' || t === 'fill_blank' || t === 'word_bridge' || t === 'monster_chef') {
+    return { tag: '語法結構・句型填空', parentNote: '培養完整語句邏輯、語詞料理搭配、形近字填空與造句基礎' };
   }
-  if (t === 'memory' || t === 'k2_match' || t === 'link_pair' || t === 'sort_bucket' || t === 'magic_mirror' || t.startsWith('k2_')) {
-    return { tag: '詞彙配對・分類記憶', parentNote: '透過分類、連線、魔鏡探索與圖文配對強化國語詞義連結與工作記憶' };
+  if (t === 'memory' || t === 'k2_match' || t === 'link_pair' || t === 'sort_bucket' || t === 'magic_mirror' || t === 'sky_lantern' || t === 'dragon_boat' || t.startsWith('k2_')) {
+    return { tag: '詞彙配對・分類記憶', parentNote: '透過多選天燈、龍舟連擊、分類連線與魔鏡探索強化詞義連結' };
   }
   return { tag: '課文素養・閱讀理解', parentNote: '培養課文統整、故事劇場對話推論、是非判斷與閱讀素養解題力' };
 }
@@ -756,6 +883,7 @@ module.exports = {
   getJudgeRuneSvg,
   getMysteryEggSvg,
   getK2WordIllustrationSvg,
+  getVisualQuestionCue,
   stripDisplayEmojis,
   getQuestionSkillMeta,
 };

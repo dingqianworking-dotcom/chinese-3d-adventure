@@ -2214,6 +2214,7 @@ const K2_BOSS_EXTRAS = [
 
 const { K2_LESSON_EXTRAS, K2_BOSS_PLUS } = require('./curriculum_plus_k2');
 const { K2_NEW_LESSONS, EXISTING_LESSON_NANO_EXTRAS } = require('./curriculum_v14_islands');
+const { K2_V15_LESSONS, EXISTING_LESSON_V15_EXTRAS, K2_V15_BOSS } = require('./curriculum_v15_islands');
 K2_LESSONS.forEach((l) => {
   const extras = K2_LESSON_EXTRAS[l.id];
   if (Array.isArray(extras) && extras.length) {
@@ -2223,8 +2224,12 @@ K2_LESSONS.forEach((l) => {
   if (Array.isArray(nano) && nano.length) {
     l.questions.push(...nano);
   }
+  const v15 = EXISTING_LESSON_V15_EXTRAS[l.id];
+  if (Array.isArray(v15) && v15.length) {
+    l.questions.push(...v15);
+  }
 });
-K2_LESSONS.push(...K2_NEW_LESSONS);
-K2_BOSS_EXTRAS.push(...K2_BOSS_PLUS);
+K2_LESSONS.push(...K2_NEW_LESSONS, ...K2_V15_LESSONS);
+K2_BOSS_EXTRAS.push(...K2_BOSS_PLUS, ...K2_V15_BOSS);
 
 module.exports = { K2_LESSONS, K2_BOSS_EXTRAS };

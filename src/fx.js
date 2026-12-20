@@ -16,14 +16,47 @@ class FXEngine {
     this.coins = [];
     this.fireworks = [];
     this.flashes = [];
+    this.meteors = [];
+    this._lastTrailAt = 0;
     this.lastTime = performance.now();
     this.running = false;
     if (this.canvas && this.ctx) {
       this.resize();
       window.addEventListener('resize', () => this.resize());
+      this._bindInteractivePointerFX();
       this.running = true;
       requestAnimationFrame((t) => this.loop(t));
     }
+  }
+
+  _bindInteractivePointerFX() {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('pointermove', (e) => {
+      if (!this.ctx || !document.body || !document.body.classList.contains('in-play')) return;
+      const now = performance.now();
+      if (now - this._lastTrailAt < 38 || this.particles.length > 180) return;
+      this._lastTrailAt = now;
+      const colors = ['#fde047', '#38bdf8', '#f472b6', '#c084fc', '#4ade80'];
+      this.particles.push({
+        x: e.clientX + (Math.random() - 0.5) * 8,
+        y: e.clientY + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 28,
+        vy: -24 - Math.random() * 26,
+        gravity: -10,
+        size: 3.8 + Math.random() * 2.6,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 6,
+        life: 0.34,
+        maxLife: 0.34,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        star: true,
+      });
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (!this.ctx || !document.body || !document.body.classList.contains('in-play')) return;
+      this.rings.push({ x: e.clientX, y: e.clientY, r: 6, maxR: 38, color: '#38bdf8', life: 0.28, maxLife: 0.28 });
+    }, { passive: true });
   }
 
   resize() {
@@ -47,6 +80,7 @@ class FXEngine {
     this.coins = [];
     this.fireworks = [];
     this.flashes = [];
+    this.meteors = [];
     if (this.ctx) this.ctx.clearRect(0, 0, this.w || window.innerWidth, this.h || window.innerHeight);
   }
 
@@ -338,11 +372,82 @@ class FXEngine {
     }
   }
 
+  meteorShower(count = 12) {
+    if (!this.ctx) return;
+    const w = this.w || window.innerWidth;
+    const h = this.h || window.innerHeight;
+    const colors = ['#fde047', '#38bdf8', '#f472b6', '#c084fc', '#4ade80'];
+    for (let i = 0; i < count; i++) {
+      this.meteors.push({
+        x: Math.random() * w * 1.15 - w * 0.1,
+        y: -30 - Math.random() * 180,
+        vx: 460 + Math.random() * 320,
+        vy: 520 + Math.random() * 340,
+        len: 85 + Math.random() * 75,
+        size: 5 + Math.random() * 4.5,
+        delay: i * 0.045,
+        life: 0.72 + Math.random() * 0.28,
+        maxLife: 1.0,
+        color: colors[i % colors.length],
+      });
+    }
+  }
+
+  waterSplashBurst(x, y, count = 20) {
+    if (!this.ctx) return;
+    this.multiRipple(x, y, ['#38bdf8', '#bae6fd', '#ffffff']);
+    const colors = ['#38bdf8', '#7dd3fc', '#e0f2fe', '#ffffff', '#2dd4bf'];
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.85;
+      const spd = 135 + Math.random() * 235;
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 32,
+        y: y + (Math.random() - 0.5) * 12,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        gravity: 480,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 6,
+        life: 0.55 + Math.random() * 0.35,
+        maxLife: 0.9,
+        color: colors[i % colors.length],
+        glossyOrb: true,
+      });
+    }
+  }
+
+  emberRiseBurst(x, y, count = 22) {
+    if (!this.ctx) return;
+    this.shockwave(x, y, '#fb923c', 82);
+    const colors = ['#fde047', '#fb923c', '#f97316', '#fef08a', '#fb7185'];
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
+      const spd = 75 + Math.random() * 165;
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 36,
+        y: y + (Math.random() - 0.5) * 16,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 35,
+        gravity: -65,
+        size: 5.5 + Math.random() * 5.5,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 7,
+        life: 0.68 + Math.random() * 0.42,
+        maxLife: 1.1,
+        color: colors[i % colors.length],
+        star: i % 2 === 0,
+        glossyOrb: i % 2 === 1,
+      });
+    }
+  }
+
   comboSupernova(combo, x, y) {
     if (!this.ctx || combo < 2) return;
     if (combo >= 7) {
       this.screenFlash('rgba(250, 204, 21, 0.34)', 0.34);
       this.multiRipple(x, y, ['#facc15', '#fb7185', '#38bdf8', '#c084fc']);
+      this.meteorShower(12);
       this.launchFirework(this.w * 0.24, this.h * 0.24);
       this.launchFirework(this.w * 0.76, this.h * 0.24);
       this.launchFirework(this.w * 0.50, this.h * 0.18);
@@ -350,6 +455,7 @@ class FXEngine {
     } else if (combo >= 5) {
       this.screenFlash('rgba(192, 132, 252, 0.28)', 0.28);
       this.multiRipple(x, y, ['#c084fc', '#38bdf8', '#fde047']);
+      this.meteorShower(8);
       this.launchFirework(this.w * 0.30, this.h * 0.26);
       this.launchFirework(this.w * 0.70, this.h * 0.26);
       this.confettiBurst(x, y, 42);
@@ -897,6 +1003,36 @@ class FXEngine {
           });
         }
       }
+    }
+
+    // Diagonal Shooting Star Meteor Shower
+    for (let i = this.meteors.length - 1; i >= 0; i--) {
+      const m = this.meteors[i];
+      if (m.delay > 0) { m.delay -= dt; continue; }
+      m.life -= dt;
+      if (m.life <= 0) { this.meteors.splice(i, 1); continue; }
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      const spd = Math.hypot(m.vx, m.vy) || 1;
+      const tx = m.x - (m.vx / spd) * m.len;
+      const ty = m.y - (m.vy / spd) * m.len;
+      const alpha = Math.min(1, m.life * 2.1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.25, m.color);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = m.size * 1.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      this.drawStar(ctx, m.x, m.y, m.size * 1.35, now * 0.008);
+      ctx.restore();
     }
 
     // Flying 3D Spinning Gold Coins

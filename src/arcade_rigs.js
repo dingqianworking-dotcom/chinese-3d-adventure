@@ -154,6 +154,38 @@ const HERO_STAGE_META = {
     accent: '#be123c',
     bgGrad: 'linear-gradient(155deg, #fff1f2 0%, #fef3c7 52%, #e0e7ff 100%)',
   },
+  dragon_boat: {
+    badge: '飛龍奪標競速賽',
+    shortName: '飛龍競速',
+    readyTitle: '黃金龍舟擊鼓衝刺！',
+    readyAction: '連划三槳加速破浪・搶先奪下黃金錦標旗',
+    accent: '#0d9488',
+    bgGrad: 'linear-gradient(155deg, #ccfbf1 0%, #e0f2fe 50%, #fef08a 100%)',
+  },
+  sky_lantern: {
+    badge: '祈願天燈升空祭',
+    shortName: '祈願天燈',
+    readyTitle: '點亮星空祈願天燈！',
+    readyAction: '點亮所有正確天燈・一起施放飛向銀河',
+    accent: '#d97706',
+    bgGrad: 'linear-gradient(155deg, #eef2ff 0%, #fae8ff 48%, #fef3c7 100%)',
+  },
+  treasure_compass: {
+    badge: '羅盤尋寶解碼陣',
+    shortName: '尋寶羅盤',
+    readyTitle: '轉動黃金星象羅盤！',
+    readyAction: '對齊內外雙環密碼・發射金光開啟寶庫',
+    accent: '#b45309',
+    bgGrad: 'linear-gradient(155deg, #fef3c7 0%, #fde68a 48%, #e0f2fe 100%)',
+  },
+  monster_chef: {
+    badge: '怪獸料理大廚神',
+    shortName: '怪獸大廚',
+    readyTitle: '怪獸大廚開火翻炒！',
+    readyAction: '依食譜挑對語文食材・炒出五星黃金料理',
+    accent: '#e11d48',
+    bgGrad: 'linear-gradient(155deg, #fff1f2 0%, #ffedd5 50%, #fef9c3 100%)',
+  },
 };
 
 function getBowHeroSvg() {
@@ -953,6 +985,10 @@ function getHeroRigByMode(mode, stateHint = '') {
     case 'word_bridge': return getNanoStageMedallion('word_bridge');
     case 'magic_mirror': return getNanoStageMedallion('magic_mirror');
     case 'story_theater': return getNanoStageMedallion('story_theater');
+    case 'dragon_boat': return getNanoStageMedallion('dragon_boat');
+    case 'sky_lantern': return getNanoStageMedallion('sky_lantern');
+    case 'treasure_compass': return getNanoStageMedallion('treasure_compass');
+    case 'monster_chef': return getNanoStageMedallion('monster_chef');
     default: return getClawHeroSvg();
   }
 }

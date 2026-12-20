@@ -902,6 +902,7 @@ const GRADE1_BOSS_EXTRAS = [
 
 const { G1_LESSON_EXTRAS, G1_BOSS_PLUS } = require('./curriculum_plus_g1');
 const { G1_NEW_LESSONS, EXISTING_LESSON_NANO_EXTRAS } = require('./curriculum_v14_islands');
+const { G1_V15_LESSONS, EXISTING_LESSON_V15_EXTRAS, G1_V15_BOSS } = require('./curriculum_v15_islands');
 GRADE1_LESSONS.forEach((l) => {
   const extras = G1_LESSON_EXTRAS[l.id];
   if (Array.isArray(extras) && extras.length) {
@@ -911,8 +912,12 @@ GRADE1_LESSONS.forEach((l) => {
   if (Array.isArray(nano) && nano.length) {
     l.questions.push(...nano);
   }
+  const v15 = EXISTING_LESSON_V15_EXTRAS[l.id];
+  if (Array.isArray(v15) && v15.length) {
+    l.questions.push(...v15);
+  }
 });
-GRADE1_LESSONS.push(...G1_NEW_LESSONS);
-GRADE1_BOSS_EXTRAS.push(...G1_BOSS_PLUS);
+GRADE1_LESSONS.push(...G1_NEW_LESSONS, ...G1_V15_LESSONS);
+GRADE1_BOSS_EXTRAS.push(...G1_BOSS_PLUS, ...G1_V15_BOSS);
 
 module.exports = { GRADE1_LESSONS, GRADE1_BOSS_EXTRAS };
